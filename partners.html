@@ -19,6 +19,12 @@
   .shop p { font-size:14px; margin:0; color:var(--ink); }
   .perk { margin-top:10px; background:#faf3e6; border:1px dashed var(--gold); border-radius:8px; padding:8px 10px; font-size:13px; }
   .perk b { color:var(--gold); margin-right:6px; }
+  .vid { position:relative; margin-top:12px; border-radius:10px; overflow:hidden; aspect-ratio:16/9; background:#000; cursor:pointer; }
+  .vid img { width:100%; height:100%; object-fit:cover; opacity:.85; }
+  .vid .pl { position:absolute; left:50%; top:50%; width:60px; height:42px; margin:-21px 0 0 -30px; background:rgba(0,0,0,.65); border-radius:12px; }
+  .vid .pl:after { content:''; position:absolute; left:24px; top:12px; border-style:solid; border-width:9px 0 9px 15px; border-color:transparent transparent transparent #fff; }
+  .vid .vl { position:absolute; left:10px; bottom:8px; color:#fff; font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .vid iframe { width:100%; height:100%; border:0; display:block; }
   .area { font-size:12px; color:var(--sub); margin-top:8px; }
   .links { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
   .links a { flex:1; min-width:96px; white-space:nowrap; text-align:center; text-decoration:none; font-size:13px; border:1px solid var(--ink); color:var(--ink); border-radius:999px; padding:8px 10px; }
@@ -72,9 +78,13 @@
         '<div class="in"><div class="cat">' + esc(s.cat) + '</div><h2>' + esc(s.name) + '</h2>' +
         (s.text ? '<p>' + esc(s.text) + '</p>' : '') +
         (s.perk ? '<div class="perk"><b>特典</b>' + esc(s.perk) + '</div>' : '') +
+        (/^[\w-]{11}$/.test(s.video || '') ? '<div class="vid" data-v="' + esc(s.video) + '"><img src="https://i.ytimg.com/vi/' + esc(s.video) + '/hqdefault.jpg" alt="" loading="lazy"><span class="pl"></span><span class="vl">お店の紹介動画</span></div>' : '') +
         (s.area ? '<div class="area">' + esc(s.area) + '</div>' : '') +
         (links ? '<div class="links">' + links + '</div>' : '') + '</div></div>';
     }).join('');
+    Array.prototype.forEach.call($('list').querySelectorAll('.vid'), function (v) {
+      v.onclick = function () { if (v.querySelector('iframe')) return; v.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.dataset.v + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; };
+    });
     Array.prototype.forEach.call($('list').querySelectorAll('.rsv'), function (b) {
       b.onclick = function (e) { e.preventDefault(); openCall(shops[Number(b.dataset.i)]); };
     });
