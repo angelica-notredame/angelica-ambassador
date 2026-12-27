@@ -66,6 +66,13 @@
   .qrv p { font-size:13px; color:var(--sub); margin:16px 0 4px; line-height:1.6; }
   .qrv .u { font-size:11px; color:#999; word-break:break-all; margin-bottom:22px; }
   .qrv .btn { max-width:320px; }
+  .gd { position:fixed; inset:0; z-index:15; background:var(--bg); display:none; overflow-y:auto; }
+  .gd.on { display:block; }
+  .gd h2 { font-size:19px; color:var(--navy); margin:22px 16px 4px; } .gd .q { margin:0 16px 14px; font-size:14px; color:var(--sub); word-break:break-all; }
+  .gd ol { list-style:none; margin:0 12px 16px; padding:0; }
+  .gd li { display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:13px 14px; margin-bottom:8px; }
+  .gd li i { flex:none; width:28px; height:28px; border-radius:50%; background:var(--gold); color:#fff; font-style:normal; font-weight:600; text-align:center; line-height:28px; }
+  .gd li b { display:block; font-size:16px; line-height:1.5; } .gd li span { display:block; font-size:13px; color:#555; line-height:1.6; margin-top:2px; }
   .addbtn { display:block; margin:10px 12px 0; padding:12px; border-radius:12px; border:1px dashed var(--gold); background:#fffaf0; color:var(--navy); font-weight:600; font-size:15px; width:calc(100% - 24px); }
   .shopc { display:flex; gap:12px; align-items:center; }
   .shopc img, .shopc .noimg { width:64px; height:64px; border-radius:10px; object-fit:cover; background:#eee; flex-shrink:0; }
@@ -152,6 +159,7 @@
 <div class="filt" id="filt">本社にFAXしていない紹介だけを表示しています<a href="#" id="filtOff">すべて表示</a></div>
 <div class="list" id="list"><div class="empty">読み込み中…</div></div>
 
+<div class="gd" id="gd"></div>
 <div class="sheet" id="sheet">
   <div class="bar"><button id="back">‹ 戻る</button><div class="ttl" id="dTitle"></div></div>
   <div id="dBody"></div>
@@ -596,9 +604,26 @@ function restoreDraft() {
     toast('続きから始められます');
   });
 }
-function webSearch(name) {
+// 検索に出る前に、手順のページを挟む。onGo は「検索を開く」を押したときに入力を控える処理
+function webSearch(name, inForm, onGo) {
   var q = /[\s　]/.test(name) ? name : name + ' 堺';
-  window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  var st = [
+    ['お店のホームページを開く', '検索結果から、お店の公式ページを選びます。'],
+    ['URLをコピーする', '画面のアドレス（URL）を長押しして「コピー」。または共有ボタン（□に↑）から「コピー」。'],
+    ['このアプリに戻る', '「完了」「×」「‹」のどれかを押します。見当たらないときは、アプリを終了して開き直しても続きから始まります。'],
+    inForm ? ['URLを貼って読み込む', '「公式ホームページのURL」に貼り、「ホームページから読み込む」を押します。']
+           : ['URLを貼って読み込む', '「ホームページのURL」に貼り、「読み込んで登録へ進む」を押します。']
+  ];
+  $('gd').innerHTML = '<div class="bar"><button id="gdX">‹ やめる</button><div class="ttl">検索の手順</div></div>' +
+    '<h2>検索してURLをコピーします</h2><div class="q">検索する言葉：' + esc(q) + '</div><ol>' +
+    st.map(function (x, n) { return '<li><i>' + (n + 1) + '</i><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div></li>'; }).join('') + '</ol>' +
+    '<div class="btns"><button class="btn p" id="gdGo">🔍 Google検索を開く</button></div>';
+  $('gd').classList.add('on'); $('gd').scrollTop = 0;
+  $('gdX').onclick = function () { $('gd').classList.remove('on'); };
+  $('gdGo').onclick = function () {
+    onGo(); $('gd').classList.remove('on');
+    window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  };
 }
 // 共有文に混ざったURLだけを取り出す
 function cleanUrl(t) {
@@ -610,7 +635,6 @@ function shopSearch() {
     '<div class="sec"><h3>お店を探す</h3>' +
     '<label class="f"><span>業態</span>' + catSelect('飲食店') + '</label>' +
     '<label class="f"><span>店舗名</span><input id="sName" placeholder="例）かんさい 深井／kansai（一部だけでOK）"></label>' +
-    '<div class="note" style="padding:8px 0 0">検索画面からは、左上か右上の「完了」「×」「‹」で戻れます。見当たらないときは、アプリを閉じて開き直しても続きから始まります。</div>' +
     '<div class="btns" style="padding:10px 0 6px"><button class="btn p" id="bWeb">🔍 Googleで検索する</button><button class="btn o" id="bFind">お店を探す</button></div></div>' +
     '<div class="sec"><h3>見つけたお店のホームページを貼る</h3>' +
     '<label class="f"><span>ホームページのURL（コピーして、ここに貼り付け）</span><input id="sUrl" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://"></label>' +
@@ -657,8 +681,7 @@ function shopSearch() {
   $('sName').onkeydown = function (e) { if (e.key === 'Enter') { clearTimeout(timer); runSearch(false); } };
   $('bWeb').onclick = function () {
     var name = $('sName').value.trim(); if (!name) { toast('店舗名を入れてください'); return; }
-    saveDraft({ cat: $('sCat').value, name: name, url: $('sUrl').value });
-    webSearch(name);
+    webSearch(name, false, function () { saveDraft({ cat: $('sCat').value, name: name, url: $('sUrl').value }); });
   };
   function fromUrl() {
     var u = cleanUrl($('sUrl').value); if (!u) { toast('ホームページのURL（https://〜）を貼り付けてください'); return; }
@@ -719,8 +742,7 @@ function shopForm(s) {
   }
   $('bGoo').onclick = function () {
     var n = $('fName').value.trim(); if (!n) { toast('店舗名を入れてください'); return; }
-    saveDraft({ form: collect() });
-    webSearch(n);
+    webSearch(n, true, function () { saveDraft({ form: collect() }); });
   };
   $('bSite').onclick = function () {
     var u = $('fUrl').value.trim(); if (!u) { toast('ホームページのURLを入れてください'); return; }
