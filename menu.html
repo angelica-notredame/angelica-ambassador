@@ -124,6 +124,12 @@
     });
   });
   $('back1').onclick = function (e) { e.preventDefault(); step(1); };
+  // 登録完了画面から来たとき（?n=名前）：名前を入れて、そのまま確認まで進める
+  var qn = new URLSearchParams(location.search).get('n');
+  if (qn && !$('pOk').classList.contains('on')) {
+    $('f1').elements.namedItem('name').value = qn.slice(0, 40);
+    $('f1').requestSubmit ? $('f1').requestSubmit() : $('btn1').click();
+  }
   // 2段目：名前＋携帯の下4桁で本人確認
   $('f').addEventListener('submit', function (e) {
     e.preventDefault();
