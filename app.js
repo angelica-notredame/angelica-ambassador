@@ -3,7 +3,7 @@
   var MODE = window.MODE;
   var REQUIRED = MODE === 'reg'
     ? ['name', 'kana', 'gender', 'birth', 'zip', 'address', 'mobile', 'email', 'agree']
-    : ['refName', 'refTel', 'gName', 'gKana', 'bName', 'bKana', 'feeAgree', 'agree'];
+    : ['refName', 'refTel', 'gName', 'bName', 'note', 'feeAgree', 'agree'];
   var BANK = ['bank', 'branch', 'acctType', 'acctNo', 'acctKana'];
   var form = document.getElementById('f');
   var err = document.getElementById('err');
@@ -37,7 +37,8 @@
     Object.keys(parts).forEach(function (k) {
       var p = parts[k].map(function (x) { return clean(x || ''); });
       if (/Kana$/.test(k)) p = p.map(toHira);
-      data[k] = p[0] && p[1] ? p[0] + '\u3000' + p[1] : '';
+      // 氏名は姓・名の両方が必要。ふりがなは任意なので入っている分だけつなぐ
+      data[k] = /Kana$/.test(k) ? p.filter(Boolean).join('\u3000') : (p[0] && p[1] ? p[0] + '\u3000' + p[1] : '');
     });
     // 電話番号・口座番号は数字だけに
     ['mobile', 'tel', 'refTel', 'gTel', 'bTel', 'acctNo', 'zip'].forEach(function (k) {
