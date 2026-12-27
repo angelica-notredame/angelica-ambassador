@@ -65,6 +65,14 @@
   .lb { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; z-index:10; flex-direction:column; }
   .lb.on { display:flex; }
   .lb img { max-width:100%; max-height:80vh; } .lb iframe { width:100%; max-width:560px; aspect-ratio:9/16; max-height:78vh; border:0; }
+  /* 横向きの動画：スマホを縦に持っているときは90度回して大きく出す。縦動画はそのまま */
+  .lb.wide iframe { aspect-ratio:16/9; height:auto; max-width:none; max-height:none; width:min(100vw, calc((100vh - 110px) * 16 / 9)); }
+  @media (orientation:portrait) and (max-width:700px) {
+    .lb.wide { --len:min(177.7vw, calc(100vh - 110px)); }
+    .lb.wide iframe { position:absolute; left:50%; top:50%; aspect-ratio:auto; width:var(--len); height:calc(var(--len) * 9 / 16); transform:translate(-50%, -50%) rotate(90deg); }
+    .lb.wide .who { position:absolute; left:0; right:0; bottom:16px; text-align:center; }
+    @supports (height:100dvh) { .lb.wide { --len:min(177.7vw, calc(100dvh - 110px)); } }
+  }
   .lb .who { color:#ddd; font-size:13px; margin-top:10px; }
   .lb .x { position:absolute; right:12px; top:10px; width:40px; height:40px; margin:0; padding:0; background:rgba(255,255,255,.15); border-radius:50%; font-size:20px; letter-spacing:0; }
   .empty { text-align:center; color:var(--sub); padding:50px 10px; font-size:14px; }
@@ -193,12 +201,19 @@
   });
 
   // ----- 大きく見る -----
+  var LBN = 0;
   function openLb(p) {
+    var n = ++LBN; $('lb').classList.remove('wide');
+    if (p.t === 'v') { // サムネイルの縦横で、横向きの動画かを見分ける
+      var im = new Image();
+      im.onload = function () { if (n === LBN && im.naturalWidth > im.naturalHeight * 1.1) $('lb').classList.add('wide'); };
+      im.src = thumb(p.f);
+    }
     $('lbIn').innerHTML = p.t === 'v' ? '<iframe src="https://drive.google.com/file/d/' + p.f + '/preview" allow="autoplay" allowfullscreen></iframe>' : '<img src="' + thumb(p.f, 1600) + '" alt="">';
     $('lbWho').textContent = p.n ? p.n + ' さんの投稿' : '';
     $('lb').classList.add('on');
   }
-  $('lbX').onclick = $('lb').onclick = function (e) { if (e.target === $('lb') || e.target === $('lbX')) { $('lb').classList.remove('on'); $('lbIn').innerHTML = ''; } };
+  $('lbX').onclick = $('lb').onclick = function (e) { if (e.target === $('lb') || e.target === $('lbX')) { LBN++; $('lb').classList.remove('on', 'wide'); $('lbIn').innerHTML = ''; } };
 
   // ===== 写真・動画の投稿（アンバサダーだけ。確認してから公開） =====
   var BUSY = false, PICKS = [];
