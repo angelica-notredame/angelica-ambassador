@@ -31,16 +31,16 @@
       <legend>ご連絡先</legend>
       <label class="req">郵便番号</label><input type="tel" name="zip" autocomplete="postal-code" placeholder="例）599-8236">
       <label class="req">ご住所</label><input type="text" name="address" autocomplete="street-address" placeholder="都道府県から">
-      <label class="req">携帯電話</label><input type="tel" name="mobile" autocomplete="tel" placeholder="例）090-1234-5678">
+      <label class="req">携帯電話（ハイフン無し）</label><input type="tel" name="mobile" autocomplete="tel" inputmode="numeric" placeholder="例）09012345678">
       <div class="note">ご紹介のときに、この番号でご本人を確認します。</div>
-      <label>電話番号（固定）</label><input type="tel" name="tel">
+      <label>電話番号（固定・ハイフン無し）</label><input type="tel" name="tel" inputmode="numeric" placeholder="例）0721234567">
       <label class="req">メールアドレス</label><input type="email" name="email" autocomplete="email">
     </fieldset>
     <fieldset>
-      <legend>お勤め先・挙式日</legend>
-      <label>ご職業（会社名）</label><input type="text" name="job">
-      <label>所属</label><input type="text" name="dept">
+      <legend>挙式日・ご結婚記念日</legend>
       <label>挙式日</label><input type="date" name="wedding">
+      <label>ご結婚記念日</label><input type="date" name="anniversary">
+      <div class="note">入籍日など、おふたりの記念日を入れてください。記念日のご案内に使います。</div>
     </fieldset>
     <fieldset>
       <legend>個人情報の取り扱いについて</legend>
