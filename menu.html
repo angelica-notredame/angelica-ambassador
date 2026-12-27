@@ -22,6 +22,7 @@
   .small a { color:var(--sub); }
   .code { text-align:center; font-size:13px; color:var(--sub); margin-top:6px; }
   .code b { font-size:16px; color:var(--ink); letter-spacing:.1em; }
+  input.ro { background:#f3efe6; color:var(--ink); }
 </style>
 </head>
 <body>
@@ -32,11 +33,21 @@
   <!-- 1. 入力 -->
   <div class="panel on" id="pIn">
     <p class="lead">ご登録済みのアンバサダー様は、<br>ここから大切なご友人へ結婚式をご紹介いただけます。</p>
-    <form id="f" novalidate>
+    <!-- 1段目：お名前だけ -->
+    <form id="f1" novalidate>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
       <label class="req">お名前（フルネーム）</label><input type="text" name="name" autocomplete="name" placeholder="例）山田 花子">
+      <div class="note">アンバサダーにご登録いただいたお名前を入れてください。</div>
+      <div class="error" id="err1"></div>
+      <button type="submit" id="btn1">次へ</button>
+    </form>
+    <!-- 2段目：登録があった方だけ。携帯の下4桁で本人確認 -->
+    <form id="f" novalidate style="display:none">
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+      <label>お名前</label><input type="text" name="name" readonly class="ro">
+      <p class="small" style="text-align:left;margin:4px 0 0"><a href="#" id="back1">お名前を入れ直す</a></p>
       <label class="req">携帯番号の下4桁</label><input type="tel" name="last4" inputmode="numeric" maxlength="4" placeholder="例）5678">
-      <div class="note">アンバサダー登録のときの携帯番号です。</div>
+      <div class="note">ご本人確認のため、アンバサダー登録のときの携帯番号の下4桁を入れてください。</div>
       <div class="error" id="err"></div>
       <button type="submit" id="btn">次へ</button>
     </form>
@@ -61,10 +72,10 @@
 
   <!-- 3. 登録なし -->
   <div class="panel" id="pNo">
-    <p class="lead">ご登録が見つかりませんでした。</p>
-    <div class="steps">アンジェリカ ノートルダムで挙式された卒花さまは、アンバサダーにご登録いただくと、ご友人に結婚式をご紹介いただけます（2分ほどで終わります）。</div>
-    <a class="btn2 main" href="./">アンバサダーに登録する</a>
-    <a class="btn2" href="#" id="retry">入力し直す</a>
+    <p class="lead">携帯番号の下4桁が、ご登録と一致しませんでした。</p>
+    <div class="steps">番号を変えられた場合や、うまくいかない場合は、お手数ですがこのLINEのトークでお知らせください。スタッフがお調べします。</div>
+    <a class="btn2 main" href="#" id="retry">下4桁を入れ直す</a>
+    <a class="btn2" href="./">アンバサダーに新しく登録する</a>
     <p class="small">ご見学・ブライダルフェアのご予約は<a href="https://space.fivestar-wedding.com/nd-sakai/">公式ホームページ</a>から</p>
   </div>
 </div>
@@ -92,16 +103,36 @@
   var saved = store('amb_me');
   if (saved) { try { var s = JSON.parse(saved); if (s.name && s.code) ready(s.name, s.code); } catch (e) {} }
 
+  function post(action, data) {
+    return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, data: data }) })
+      .then(function (r) { return r.json(); });
+  }
+  function step(n) { $('f1').style.display = n === 1 ? 'block' : 'none'; $('f').style.display = n === 2 ? 'block' : 'none'; }
+  // 1段目：名前で登録があるか
+  $('f1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var F = $('f1').elements, name = F.namedItem('name').value.trim(), err = $('err1'), btn = $('btn1');
+    if (!name) { err.textContent = 'お名前を入れてください。'; err.style.display = 'block'; return; }
+    err.style.display = 'none'; btn.disabled = true; btn.textContent = '確認しています…';
+    post('checkName', { name: name, website: F.namedItem('website').value }).then(function (res) {
+      btn.disabled = false; btn.textContent = '次へ';
+      if (!res.ok) throw new Error(res.error);
+      if (res.exists) { $('f').elements.namedItem('name').value = name; step(2); $('f').elements.namedItem('last4').focus(); }
+      else location.href = './?n=' + encodeURIComponent(name) + '&from=menu'; // 登録がなければ、名前を入れた状態で登録画面へ
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '次へ';
+      err.textContent = 'うまく確認できませんでした。時間をおいてもう一度お試しください。'; err.style.display = 'block';
+    });
+  });
+  $('back1').onclick = function (e) { e.preventDefault(); step(1); };
+  // 2段目：名前＋携帯の下4桁で本人確認
   $('f').addEventListener('submit', function (e) {
     e.preventDefault();
     var F = $('f').elements; var name = F.namedItem('name').value.trim(), last4 = nfkc(F.namedItem('last4').value).replace(/[^0-9]/g, '');
     var err = $('err'), btn = $('btn');
-    if (!name || last4.length !== 4) { err.textContent = 'お名前と、携帯番号の下4桁を入れてください。'; err.style.display = 'block'; return; }
+    if (last4.length !== 4) { err.textContent = '携帯番号の下4桁を入れてください。'; err.style.display = 'block'; return; }
     err.style.display = 'none'; btn.disabled = true; btn.textContent = '確認しています…';
-    fetch(window.API_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'lookup', data: { name: name, last4: last4, website: F.namedItem('website').value } })
-    }).then(function (r) { return r.json(); }).then(function (res) {
+    post('lookup', { name: name, last4: last4, website: F.namedItem('website').value }).then(function (res) {
       btn.disabled = false; btn.textContent = '次へ';
       if (!res.ok) throw new Error(res.error);
       if (res.found) { store('amb_me', JSON.stringify({ name: res.name, code: res.code })); ready(res.name, res.code); }
@@ -111,8 +142,8 @@
       err.textContent = 'うまく確認できませんでした。時間をおいてもう一度お試しください。'; err.style.display = 'block';
     });
   });
-  $('retry').onclick = function (e) { e.preventDefault(); show('pIn'); };
-  $('other').onclick = function (e) { e.preventDefault(); store('amb_me', ''); $('f').reset(); show('pIn'); };
+  $('retry').onclick = function (e) { e.preventDefault(); $('f').elements.namedItem('last4').value = ''; step(2); show('pIn'); };
+  $('other').onclick = function (e) { e.preventDefault(); store('amb_me', ''); $('f1').reset(); $('f').reset(); step(1); show('pIn'); };
 })();
 </script>
 </body>

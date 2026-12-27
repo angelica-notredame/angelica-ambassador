@@ -59,5 +59,17 @@
 <script>window.MODE="reg";</script>
 <script src="config.js?v=20261227"></script>
 <script src="app.js?v=20261227d"></script>
+<script>
+// 「知人に結婚式を紹介」から来たとき：お名前を入れておき、案内を出す
+(function () {
+  var q = new URLSearchParams(location.search), n = q.get('n');
+  if (!n) return;
+  var el = document.querySelector('input[name="name"]'); if (el && !el.value) el.value = n.slice(0, 40);
+  if (q.get('from') === 'menu') {
+    var lead = document.querySelector('.lead');
+    if (lead) lead.innerHTML = 'ご友人へのご紹介は、アンバサダーにご登録いただいた方がご利用いただけます。<br>まずはこちらからご登録ください（2分ほどで終わります）。';
+  }
+})();
+</script>
 </body>
 </html>
