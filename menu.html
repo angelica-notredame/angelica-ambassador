@@ -104,7 +104,7 @@
     $('tProf').textContent = 'アンジェリカ ノートルダム' + (level === 'gold' ? '' : ' ') + title;
     $('tTag').textContent = '#アンジェリカノートルダム' + title;
     $('rank').innerHTML = rankHtml(name, level, level === 'gold' ? 'ご紹介いただき、誠にありがとうございます。'
-      : level ? 'ご紹介ありがとうございます。<br>ご成約になると、公認アンバサダーになります。' : 'ご友人をご紹介いただくと、銀の冠がつきます');
+      : level ? 'ご紹介ありがとうございます。<br>ご成約になると公認(金冠)になります。' : 'ご友人をご紹介いただくと、銀の冠がつきます');
   }
   function ready(name, code, level) {
     var invite = base + 'invite?c=' + encodeURIComponent(code) + '&n=' + encodeURIComponent(name);
