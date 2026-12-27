@@ -74,6 +74,7 @@
         if (!res.ok) throw new Error(res.error || 'error');
         form.style.display = 'none';
         document.getElementById('done').style.display = 'block';
+        if (res.regNo && document.getElementById('regNo')) { document.getElementById('regNo').textContent = res.regNo; document.getElementById('regNoBox').style.display = 'block'; }
         // 登録した名前を「結婚式紹介」画面に引き継ぐ
         var go = document.getElementById('goShokai');
         if (go && data.name) go.href = 'menu?n=' + encodeURIComponent(data.name);
