@@ -3,7 +3,7 @@
   var MODE = window.MODE;
   var REQUIRED = MODE === 'reg'
     ? ['name', 'kana', 'gender', 'birth', 'zip', 'address', 'mobile', 'email', 'agree']
-    : ['refName', 'refTel', 'gName', 'gKana', 'bName', 'bKana', 'agree'];
+    : ['refName', 'refTel', 'gName', 'gKana', 'bName', 'bKana', 'feeAgree', 'agree'];
   var BANK = ['bank', 'branch', 'acctType', 'acctNo', 'acctKana'];
   var form = document.getElementById('f');
   var err = document.getElementById('err');
