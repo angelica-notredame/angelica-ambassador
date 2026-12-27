@@ -610,7 +610,7 @@ function webSearch(name, inForm, onGo) {
   var st = [
     ['お店のホームページを開く', '検索結果から、お店の公式ページを選びます。'],
     ['URLをコピーする', '画面のアドレス（URL）を長押しして「コピー」。または共有ボタン（□に↑）から「コピー」。'],
-    ['このアプリに戻る', '「完了」「×」「‹」のどれかを押します。見当たらないときは、アプリを終了して開き直しても続きから始まります。'],
+    ['このアプリに戻る', '管理アプリに切り替えて、左上の「×」を押します。見当たらないときは、アプリを終了して開き直しても続きから始まります。'],
     inForm ? ['URLを貼って読み込む', '「公式ホームページのURL」に貼り、「ホームページから読み込む」を押します。']
            : ['URLを貼って読み込む', '「ホームページのURL」に貼り、「読み込んで登録へ進む」を押します。']
   ];
@@ -622,7 +622,7 @@ function webSearch(name, inForm, onGo) {
   $('gdX').onclick = function () { $('gd').classList.remove('on'); };
   $('gdGo').onclick = function () {
     onGo(); $('gd').classList.remove('on');
-    window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+    window.open('./go?t=' + Date.now() + '&q=' + encodeURIComponent(q), '_blank'); // go.html が案内を出してからGoogleへ進む
   };
 }
 // 共有文に混ざったURLだけを取り出す

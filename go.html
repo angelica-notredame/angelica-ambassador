@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>検索中</title>
+<style>
+  body { margin:0; min-height:100vh; box-sizing:border-box; padding:28px 22px; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:#F6F4EF; color:#222; }
+  .up { font-size:34px; color:#B08D57; line-height:1; }
+  h1 { font-size:23px; line-height:1.6; color:#1F3864; margin:12px 0 16px; }
+  h1 b { display:inline-block; width:1.5em; height:1.5em; line-height:1.45em; text-align:center; border:2px solid #1F3864; border-radius:50%; margin:0 .15em; }
+  p { font-size:15px; line-height:1.8; margin:0 0 28px; }
+  a { display:block; text-align:center; padding:14px; border-radius:12px; font-weight:600; font-size:16px; text-decoration:none; margin-bottom:12px; background:#fff; color:#1F3864; border:1px solid #1F3864; }
+  small { display:block; font-size:13px; color:#666; margin:0 0 6px; }
+</style>
+</head>
+<body>
+<div class="up">↖</div>
+<h1>URLのコピーが終わったら、<br>左上の<b>×</b>を押して<br>閉じてください</h1>
+<p>閉じるとアプリに戻ります。コピーしたURLを貼り付けて、読み込んでください。</p>
+<small>検索の画面が出ないとき</small>
+<a id="g" href="#">Google検索を開く</a>
+<small>×が見当たらないとき</small>
+<a href="./admin">アプリに戻る</a>
+<script>
+(function () {
+  try { window.opener = null; } catch (e) {}
+  var p = new URLSearchParams(location.search), q = p.get('q') || '', k = 'go_' + (p.get('t') || ''), done = '';
+  var u = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  document.getElementById('g').href = u;
+  try { done = sessionStorage.getItem(k); sessionStorage.setItem(k, '1'); } catch (e) {}
+  if (q && !done) setTimeout(function () { location.href = u; }, 300); // 戻ってきたときは、もう一度検索へ飛ばさない
+})();
+</script>
+</body>
+</html>
