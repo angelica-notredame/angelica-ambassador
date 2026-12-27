@@ -8,7 +8,7 @@
 <style>
   .tabs { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 12px; margin:0 -20px; padding-left:20px; padding-right:20px; -webkit-overflow-scrolling:touch; }
   .tabs::-webkit-scrollbar { display:none; }
-  .tab { flex:0 0 auto; border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:14px; color:var(--ink); white-space:nowrap; }
+  .tab { flex:0 0 auto; width:auto; margin:0; letter-spacing:0; border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:14px; color:var(--ink); white-space:nowrap; }
   .tab.on { background:var(--ink); color:#fff; border-color:var(--ink); }
   .tab small { color:var(--sub); margin-left:4px; } .tab.on small { color:#ddd; }
   .shop { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:14px; }
@@ -21,7 +21,15 @@
   .perk b { color:var(--gold); margin-right:6px; }
   .area { font-size:12px; color:var(--sub); margin-top:8px; }
   .links { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-  .links a { flex:1; min-width:90px; text-align:center; text-decoration:none; font-size:13px; border:1px solid var(--ink); color:var(--ink); border-radius:999px; padding:8px 10px; }
+  .links a { flex:1; min-width:96px; white-space:nowrap; text-align:center; text-decoration:none; font-size:13px; border:1px solid var(--ink); color:var(--ink); border-radius:999px; padding:8px 10px; }
+  .links a.rsv { background:var(--ink); color:#fff; font-weight:600; flex:2; }
+  .modal { position:fixed; inset:0; background:rgba(30,20,10,.45); display:none; align-items:center; justify-content:center; padding:24px; z-index:9; }
+  .modal.on { display:flex; }
+  .mbox { background:#fff; border-radius:16px; padding:24px 20px 18px; max-width:360px; width:100%; text-align:center; }
+  .mbox h3 { margin:0 0 6px; font-size:18px; } .mbox .shopn { font-size:14px; color:var(--sub); }
+  .mbox .tip { background:#faf3e6; border-radius:10px; padding:10px 12px; font-size:13px; margin:14px 0 4px; text-align:left; }
+  .mbox a, .mbox button { display:block; letter-spacing:0; width:100%; margin-top:10px; padding:13px; border-radius:999px; font-size:15px; text-decoration:none; box-sizing:border-box; }
+  .mbox a { background:var(--ink); color:#fff; } .mbox button { background:#fff; color:var(--ink); border:1px solid var(--line); }
   .empty { text-align:center; color:var(--sub); padding:50px 10px; font-size:14px; }
   .foot { font-size:12px; color:var(--sub); text-align:center; margin-top:28px; }
 </style>
@@ -33,6 +41,9 @@
   <p class="lead">アンジェリカ ノートルダムと提携している<br>地域のお店をご紹介します。</p>
   <div class="tabs" id="tabs"></div>
   <div id="list"><div class="empty">読み込み中…</div></div>
+  <div class="modal" id="modal"><div class="mbox"><h3>お電話しますか？</h3><div class="shopn" id="mName"></div>
+    <div class="tip">※お電話のときに「<b>アンジェリカ ノートルダムからの紹介</b>」とお伝えください。</div>
+    <a id="mTel" href="#">電話する</a><button id="mClose">やめる</button></div></div>
   <p class="foot">掲載店の情報は変わることがあります。くわしくは各店舗へおたずねください。</p>
 </div>
 <script src="config.js?v=20261227"></script>
@@ -56,7 +67,7 @@
       var links = '';
       if (safeUrl(s.url)) links += '<a href="' + esc(s.url) + '">お店のページ</a>';
       if (safeUrl(s.map)) links += '<a href="' + esc(s.map) + '">地図</a>';
-      if (s.tel) links += '<a href="tel:' + esc(s.tel.replace(/[^0-9+]/g, '')) + '">電話</a>';
+      if (s.tel) links = '<a href="#" class="rsv" data-i="' + shops.indexOf(s) + '">予約する</a>' + links;
       return '<div class="shop">' + (safeUrl(s.img) ? '<img src="' + esc(s.img) + '" alt="" loading="lazy">' : '') +
         '<div class="in"><div class="cat">' + esc(s.cat) + '</div><h2>' + esc(s.name) + '</h2>' +
         (s.text ? '<p>' + esc(s.text) + '</p>' : '') +
@@ -64,7 +75,21 @@
         (s.area ? '<div class="area">' + esc(s.area) + '</div>' : '') +
         (links ? '<div class="links">' + links + '</div>' : '') + '</div></div>';
     }).join('');
+    Array.prototype.forEach.call($('list').querySelectorAll('.rsv'), function (b) {
+      b.onclick = function (e) { e.preventDefault(); openCall(shops[Number(b.dataset.i)]); };
+    });
   }
+  function openCall(s) {
+    $('mName').textContent = s.name;
+    $('mTel').href = 'tel:' + s.tel.replace(/[^0-9+]/g, '');
+    $('mTel').textContent = '電話する（' + s.tel + '）';
+    $('mTel').onclick = function () {
+      try { navigator.sendBeacon(window.API_URL, new Blob([JSON.stringify({ action: 'tap', data: { id: s.id } })], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+    };
+    $('modal').classList.add('on');
+  }
+  $('mClose').onclick = function () { $('modal').classList.remove('on'); };
+  $('modal').onclick = function (e) { if (e.target === $('modal')) $('modal').classList.remove('on'); };
   fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'partners' }) })
     .then(function (r) { return r.json(); })
     .then(function (res) { if (res.ok) { shops = res.shops || []; if (res.cats) CATS = res.cats; } render(); })
