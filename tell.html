@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>友だちにこのLINEを教える｜アンジェリカ ノートルダム</title>
+<link rel="stylesheet" href="style.css?v=e">
+<style>
+  textarea { width:100%; min-height:170px; font-size:15px; line-height:1.7; padding:12px; border:1px solid var(--line); border-radius:12px; background:#fff; font-family:inherit; }
+  .btn2 { display:block; width:100%; margin-top:12px; padding:15px; border-radius:999px; text-align:center; text-decoration:none; font-size:16px; letter-spacing:.06em; border:1px solid var(--ink); color:var(--ink); background:#fff; }
+  .btn2.line { background:#06C755; border-color:#06C755; color:#fff; font-weight:600; }
+  .small { font-size:12px; color:var(--sub); text-align:center; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">ANGELICA NOTRE DAME</div>
+  <h1>友だちにこのLINEを教える</h1>
+  <p class="lead">メッセージを添えて、LINEで送れます。<br>文章は自由に書きかえてください。</p>
+  <textarea id="msg"></textarea>
+  <a class="btn2 line" id="send" href="#">LINEで送る</a>
+  <p class="small">送る相手は、次の画面で選べます。</p>
+</div>
+<script>
+(function () {
+  var ADD = 'https://line.me/R/ti/p/@640fsuig';
+  var DEF = 'アンジェリカ ノートルダム（堺）の公式LINEだよ！\n提携しているお店の特典や、イベントのお知らせが届くので、よかったら友だち追加してね😊\n\n👇友だち追加はこちら\n' + ADD;
+  var m = document.getElementById('msg');
+  m.value = DEF;
+  document.getElementById('send').onclick = function (e) {
+    e.preventDefault();
+    var t = m.value.trim();
+    if (t.indexOf(ADD) < 0) t += '\n\n👇友だち追加はこちら\n' + ADD; // 追加のURLは必ず入れる
+    location.href = 'https://line.me/R/share?text=' + encodeURIComponent(t);
+  };
+})();
+</script>
+</body>
+</html>
