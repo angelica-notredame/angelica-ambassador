@@ -95,6 +95,14 @@
   .pill.fax.ok { background:#E2EFDA; } .pill.fax.ng { background:#F4CCCC; }
   .faxst { margin:12px 12px 0; padding:12px 14px; border-radius:12px; font-size:14px; font-weight:600; }
   .faxst.ok { background:#E2EFDA; color:#2d5a1e; } .faxst.ng { background:#FDECEC; color:#a33; }
+  .spin { position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; background:rgba(255,255,255,.45); }
+  .spin.on { display:flex; }
+  .spin i { width:46px; height:46px; border-radius:50%; border:4px solid rgba(31,56,100,.18); border-top-color:var(--navy); animation:rot .8s linear infinite; }
+  @keyframes rot { to { transform:rotate(360deg); } }
+  .alert { display:none; background:#C0392B; color:#fff; border-radius:12px; padding:14px 16px; margin-bottom:12px; font-size:15px; font-weight:600; cursor:pointer; }
+  .alert small { display:block; font-weight:400; font-size:12px; opacity:.9; margin-top:2px; }
+  .filt { margin:10px 12px 0; padding:10px 14px; background:#FDECEC; color:#a33; border-radius:10px; font-size:13px; display:none; }
+  .filt a { color:#a33; margin-left:8px; }
   .who { position:absolute; right:16px; top:15px; font-size:12px; opacity:.85; }
   .who button { background:none; border:1px solid rgba(255,255,255,.5); color:#fff; border-radius:999px; font-size:11px; padding:2px 8px; margin-left:6px; }
 </style>
@@ -117,6 +125,7 @@
   </div>
 </header>
 <div class="dash" id="dash">
+  <div class="alert" id="faxAlert"></div>
   <div class="kpis">
     <div class="kpi"><b id="nReg">-</b><span>アンバサダー</span></div>
     <div class="kpi"><b id="nRef">-</b><span>紹介</span></div>
@@ -133,6 +142,7 @@
 </div>
 <div class="search"><input id="q" type="search" placeholder="名前・紹介コードで探す"></div>
 <button class="addbtn" id="addShop" style="display:none">＋ 提携店を追加</button>
+<div class="filt" id="filt">本社にFAXしていない紹介だけを表示しています<a href="#" id="filtOff">すべて表示</a></div>
 <div class="list" id="list"><div class="empty">読み込み中…</div></div>
 
 <div class="sheet" id="sheet">
@@ -141,6 +151,7 @@
 </div>
 <div class="qrv" id="qrv"><h2 id="qrT"></h2><div id="qrBox"></div><p id="qrN"></p><div class="u" id="qrU"></div><button class="btn p" id="qrClose">閉じる</button></div>
 <div class="toast" id="toast"></div>
+<div class="spin" id="spin"><i></i></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script src="config.js?v=20261227"></script>
@@ -165,13 +176,23 @@
 })();
 </script>
 <script>
-var DATA = null, TAB = 'home', KEY = '';
+var DATA = null, TAB = 'home', KEY = '', FAXONLY = false;
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { return ''; } }
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
 function toast(msg, ms) { var t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, ms || 3500); }
+// 処理中は画面の真ん中にくるくるを出す（打ちながらのお店検索は出さない）
+var PENDING = 0, SPIN_T = null;
+function spin(d) {
+  PENDING = Math.max(0, PENDING + d);
+  clearTimeout(SPIN_T);
+  if (PENDING) SPIN_T = setTimeout(function () { $('spin').classList.add('on'); }, 150); else $('spin').classList.remove('on');
+}
 function call(fn, args, ok) {
-  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+  var quiet = fn === 'adminPlaceSearch';
+  if (!quiet) spin(1);
+  var r = google.script.run.withSuccessHandler(function (v) { if (!quiet) spin(-1); if (ok) ok(v); }).withFailureHandler(function (e) {
+    if (!quiet) spin(-1);
     var m = String(e && e.message || e); busy(false);
     if (m.indexOf('LOGIN:') >= 0) { showLogin(); return; }
     toast('エラー：' + m, 6000);
@@ -189,12 +210,12 @@ function showLogin() { KEY = ''; store('amb_tok', ''); $('lNo').value = ''; $('l
 function doLogin() {
   var no = $('lNo').value.trim();
   if (!no) { $('lErr').textContent = '社員番号を入れてください'; return; }
-  $('lBtn').disabled = true; $('lErr').textContent = '';
+  $('lBtn').disabled = true; $('lErr').textContent = ''; spin(1);
   google.script.run.withSuccessHandler(function (r) {
-    $('lBtn').disabled = false; KEY = r.token; store('amb_tok', r.token);
+    spin(-1); $('lBtn').disabled = false; KEY = r.token; store('amb_tok', r.token);
     showWho(r.name); $('login').style.display = 'none';
     load();
-  }).withFailureHandler(function (e) { $('lBtn').disabled = false; $('lErr').textContent = String(e && e.message || e); }).adminLogin(no);
+  }).withFailureHandler(function (e) { spin(-1); $('lBtn').disabled = false; $('lErr').textContent = String(e && e.message || e); }).adminLogin(no);
 }
 $('lBtn').onclick = doLogin;
 $('lNo').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
@@ -219,6 +240,7 @@ function homeMode(on) {
   $('dash').style.display = on ? 'block' : 'none';
   $('q').parentNode.style.display = on ? 'none' : 'block';
   $('list').style.display = on ? 'none' : 'block';
+  if (on) $('filt').style.display = 'none';
 }
 function goTab(t) {
   document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.t === t); });
@@ -244,14 +266,17 @@ function renderHome() {
   var items = [
     ['情報カードを本社にFAXしていない紹介', noFax.length, 'ref'],
     ['施行済みで手数料申請書がまだの紹介', todo.length, 'ref'],
-    ['ステータス未設定の紹介', noStat.length, 'ref'],
-    ['登録番号が未入力のアンバサダー', noNo.length, 'reg']
+    ['ステータス未設定の紹介', noStat.length, 'ref']
   ];
   if (SHOPS) items.push(['非掲載の提携店', SHOPS.shops.filter(function (s) { return !s.show; }).length, 'shop']);
+  // FAXしていない情報カードがあれば、いちばん上に赤い帯で知らせる
+  $('faxAlert').style.display = noFax.length ? 'block' : 'none';
+  $('faxAlert').innerHTML = '⚠️ 本社にFAXしていない情報カードが ' + noFax.length + ' 件あります<small>タップして確認する ›</small>';
+  $('faxAlert').onclick = function () { FAXONLY = true; goTab('ref'); };
   $('todos').innerHTML = items.map(function (x) {
     return '<div class="todo' + (x[1] ? '' : ' ok') + '" data-go="' + x[2] + '"><span>' + esc(x[0]) + '</span>' + (x[1] ? '<b>' + x[1] + '件 ›</b>' : '<span>なし</span>') + '</div>';
   }).join('');
-  Array.prototype.forEach.call($('todos').children, function (el) { el.onclick = function () { goTab(el.dataset.go); }; });
+  Array.prototype.forEach.call($('todos').children, function (el) { el.onclick = function () { FAXONLY = el.textContent.indexOf('FAX') >= 0; goTab(el.dataset.go); }; });
 }
 function render() {
   renderQr();
@@ -262,6 +287,8 @@ function render() {
   if (!DATA) return;
   var q = $('q').value.trim(), html = '';
   var rows = TAB === 'ref' ? DATA.ref : DATA.reg;
+  $('filt').style.display = TAB === 'ref' && FAXONLY ? 'block' : 'none';
+  if (TAB === 'ref' && FAXONLY) rows = rows.filter(function (o) { return !o['情報カードFAX日'] && o['ステータス'] !== 'キャンセル'; });
   rows.forEach(function (o) {
     var hay = TAB === 'ref' ? o['新郎氏名'] + o['新婦氏名'] + o['紹介者氏名'] + o['新郎ふりがな'] + o['新婦ふりがな'] : o['氏名'] + o['フリガナ'] + (o['紹介コード'] || '');
     if (q && hay.indexOf(q) < 0) return;
@@ -279,9 +306,10 @@ function render() {
   $('list').innerHTML = html || '<div class="empty">まだありません</div>';
 }
 document.querySelectorAll('.tab').forEach(function (t) {
-  t.onclick = function () { goTab(t.dataset.t); };
+  t.onclick = function () { FAXONLY = false; goTab(t.dataset.t); };
 });
 $('q').oninput = render;
+$('filtOff').onclick = function (e) { e.preventDefault(); FAXONLY = false; render(); };
 $('list').onclick = function (e) { var c = e.target.closest('.card'); if (c) openDetail(c.dataset.id); };
 $('back').onclick = function () { $('sheet').classList.remove('on'); };
 
@@ -589,6 +617,7 @@ function shopForm(s) {
     call('adminSavePartner', [KEY, f], function () { busy(false); toast('保存しました'); $('sheet').classList.remove('on'); loadShops(); });
   };
 }
+homeMode(true); // 最初はホームだけを出す（検索欄・一覧は隠す）
 KEY = store('amb_tok');
 if (KEY) {
   $('login').style.display = 'none'; load();
