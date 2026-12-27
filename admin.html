@@ -103,6 +103,7 @@
   .alert small { display:block; font-weight:400; font-size:12px; opacity:.9; margin-top:2px; }
   .filt { margin:10px 12px 0; padding:10px 14px; background:#FDECEC; color:#a33; border-radius:10px; font-size:13px; display:none; }
   .filt a { color:#a33; margin-left:8px; }
+  .delz { text-align:center; padding:8px 0 28px; } .del { background:none; border:none; color:#C0392B; font-size:14px; text-decoration:underline; }
   .hrow { display:flex; align-items:center; justify-content:space-between; }
   .mini { background:#fff; border:1px solid var(--navy); color:var(--navy); border-radius:999px; font-size:13px; font-weight:600; padding:5px 12px; letter-spacing:0; }
   .who { position:absolute; right:16px; top:15px; font-size:12px; opacity:.85; }
@@ -363,6 +364,7 @@ function openDetail(id) {
     h += '<button class="btn g" id="bReg">登録カードを送る</button>';
   }
   h += '</div>';
+  h += '<div class="delz"><button class="del" id="bDel">🗑 この' + (isRef ? '紹介' : 'アンバサダー') + 'を削除する</button></div>';
   $('dBody').innerHTML = h;
   $('sheet').classList.add('on');
   $('sheet').scrollTop = 0;
@@ -392,6 +394,18 @@ function openDetail(id) {
     if (dirty()) save(go); else go();
   }
   $('bSave').onclick = function () { save(); };
+  // ご本人からの削除依頼などに。行ごと消して、消した事実だけ「削除記録」タブに残す
+  $('bDel').onclick = function () {
+    var label = isRef ? (o['新郎氏名'] + '様・' + o['新婦氏名'] + '様の紹介') : ('アンバサダー ' + o['氏名'] + '様');
+    var linked = isRef ? 0 : DATA.ref.filter(function (x) { return x['紐付け登録ID'] === id; }).length;
+    var reason = prompt(label + 'を削除します。\n削除の理由を入れてください（例：ご本人からの依頼）', 'ご本人からの依頼');
+    if (reason === null) return;
+    if (!confirm(label + 'を削除します。元に戻せません。' + (linked ? '\n\nこの方からの紹介が' + linked + '件あります。紹介は消えずに残ります（必要なら紹介も個別に削除してください）。' : '') + '\n\n本当に削除しますか？')) return;
+    busy(true);
+    call('adminDelete', [KEY, name, id, reason], function () {
+      call('adminData', [KEY], function (d) { DATA = d; render(); busy(false); $('sheet').classList.remove('on'); toast('削除しました'); });
+    });
+  };
   if (isRef) {
     $('bApp').onclick = function () { send('app', '手数料申請書'); };
     $('bInfo').onclick = function () { send('info', '情報カード'); };
