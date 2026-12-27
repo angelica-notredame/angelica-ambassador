@@ -18,28 +18,36 @@
     <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
     <fieldset>
       <legend>あなた（紹介者）</legend>
-      <label class="req">お名前</label><input type="text" name="refName" autocomplete="name">
-      <label class="req">携帯電話</label><input type="tel" name="refTel" autocomplete="tel">
+      <div class="row">
+        <div><label class="req">姓</label><input type="text" name="refName__1" autocomplete="family-name" placeholder="例）佐藤"></div>
+        <div><label class="req">名</label><input type="text" name="refName__2" autocomplete="given-name" placeholder="例）花子"></div>
+      </div>
+      <label class="req">携帯電話（ハイフン無し）</label><input type="tel" name="refTel" autocomplete="tel" inputmode="numeric" placeholder="例）09012345678">
       <div class="note">アンバサダー登録のときと同じ番号を入れてください。</div>
-      <label>登録番号（わかれば）</label><input type="text" name="refNo">
     </fieldset>
     <fieldset>
       <legend>ご紹介の新郎さま</legend>
       <div class="row">
-        <div><label class="req">お名前</label><input type="text" name="gName"></div>
-        <div><label class="req">ふりがな</label><input type="text" name="gKana"></div>
+        <div><label class="req">姓</label><input type="text" name="gName__1" autocomplete="family-name" placeholder="例）山田"></div>
+        <div><label class="req">名</label><input type="text" name="gName__2" autocomplete="given-name" placeholder="例）太郎"></div>
       </div>
-      <label>ご住所</label><input type="text" name="gAddr">
-      <label>電話番号</label><input type="tel" name="gTel">
+      <div class="row">
+        <div><label class="req">せい（ふりがな）</label><input type="text" name="gKana__1" placeholder="例）やまだ"></div>
+        <div><label class="req">めい（ふりがな）</label><input type="text" name="gKana__2" placeholder="例）たろう"></div>
+      </div>
+      <label>電話番号（ハイフン無し）</label><input type="tel" name="gTel" inputmode="numeric">
     </fieldset>
     <fieldset>
       <legend>ご紹介の新婦さま</legend>
       <div class="row">
-        <div><label class="req">お名前</label><input type="text" name="bName"></div>
-        <div><label class="req">ふりがな</label><input type="text" name="bKana"></div>
+        <div><label class="req">姓</label><input type="text" name="bName__1" autocomplete="family-name" placeholder="例）鈴木"></div>
+        <div><label class="req">名</label><input type="text" name="bName__2" autocomplete="given-name" placeholder="例）花子"></div>
       </div>
-      <label>ご住所</label><input type="text" name="bAddr">
-      <label>電話番号</label><input type="tel" name="bTel">
+      <div class="row">
+        <div><label class="req">せい（ふりがな）</label><input type="text" name="bKana__1" placeholder="例）すずき"></div>
+        <div><label class="req">めい（ふりがな）</label><input type="text" name="bKana__2" placeholder="例）はなこ"></div>
+      </div>
+      <label>電話番号（ハイフン無し）</label><input type="tel" name="bTel" inputmode="numeric">
     </fieldset>
     <fieldset>
       <legend>挙式のご予定</legend>
@@ -83,6 +91,6 @@
 
 <script>window.MODE="ref";</script>
 <script src="config.js?v=20261227"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261227b"></script>
 </body>
 </html>
