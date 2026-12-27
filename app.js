@@ -44,7 +44,7 @@
     ['mobile', 'tel', 'refTel', 'gTel', 'bTel', 'acctNo', 'zip'].forEach(function (k) {
       if (data[k] && k !== 'zip') data[k] = digits(data[k]);
     });
-    if (data.zip) { var z = digits(data.zip); data.zip = z.length === 7 ? z.slice(0, 3) + '-' + z.slice(3) : z; }
+    if (data.zip) data.zip = digits(data.zip); // 郵便番号はハイフン無しの7桁で登録
     // 登録フォームの氏名：空白は全角スペース1つにそろえる
     if (data.name) data.name = nfkc(data.name).trim().replace(/[\s\u3000]+/g, '\u3000');
     if (data.kana) data.kana = toKata(nfkc(data.kana).trim().replace(/[\s\u3000]+/g, '\u3000'));

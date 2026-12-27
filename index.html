@@ -29,7 +29,7 @@
     </fieldset>
     <fieldset>
       <legend>ご連絡先</legend>
-      <label class="req">郵便番号</label><input type="tel" name="zip" autocomplete="postal-code" placeholder="例）599-8236">
+      <label class="req">郵便番号（ハイフン無し）</label><input type="tel" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="8" placeholder="例）5998236">
       <label class="req">ご住所</label><input type="text" name="address" autocomplete="street-address" placeholder="都道府県から">
       <label class="req">携帯電話（ハイフン無し）</label><input type="tel" name="mobile" autocomplete="tel" inputmode="numeric" placeholder="例）09012345678">
       <div class="note">ご紹介のときに、この番号でご本人を確認します。</div>
@@ -58,7 +58,7 @@
 
 <script>window.MODE="reg";</script>
 <script src="config.js?v=20261227"></script>
-<script src="app.js?v=20261227d"></script>
+<script src="app.js?v=20261227e"></script>
 <script>
 // 「知人に結婚式を紹介」から来たとき：お名前を入れておき、案内を出す
 (function () {
