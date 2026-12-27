@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>知人に結婚式を紹介｜アンジェリカ ノートルダム</title>
 <link rel="stylesheet" href="style.css?v=e">
+<link rel="stylesheet" href="rank.css?v=1">
 <style>
   .panel { display:none; }
   .panel.on { display:block; }
@@ -55,7 +56,7 @@
 
   <!-- 2. 登録あり -->
   <div class="panel" id="pOk">
-    <div class="hello"><b id="who"></b><br>いつもありがとうございます。</div>
+    <div id="rank"></div>
     <div class="steps">
       <ol>
         <li>下の緑のボタンから、ご友人にLINEで紹介カードを送ります</li>
@@ -79,6 +80,7 @@
   </div>
 </div>
 <script src="config.js?v=20261227"></script>
+<script src="rank.js?v=1"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -87,12 +89,22 @@
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { return ''; } }
   function nfkc(x) { return x.normalize ? x.normalize('NFKC') : x; }
 
-  function ready(name, code) {
+  function showRank(name, official) {
+    $('rank').innerHTML = rankHtml(name, official, official ? 'ご紹介いただき、誠にありがとうございます。' : 'ご紹介から1組ご成約で、公認アンバサダーになります');
+  }
+  function ready(name, code, official) {
     var invite = base + 'invite?c=' + encodeURIComponent(code) + '&n=' + encodeURIComponent(name);
     var text = name + 'です💐\n先ほど紹介したアンジェリカ ノートルダム（堺）です！\nLINEに友達登録して公式HPとかインスタを見てみて♪\nきっと気に入ってもらえると思うよ😊\n\n' +
       'この紹介カードから見学に参加すると、公式HPのベストレート特典から、さらに20万円OFFになるよ✨\nよかったら上手に活用して素敵な結婚式にしてね💒\n\n' +
       '初めてのご見学のときに、このカードをスタッフに見せてね👇\n' + invite;
-    $('who').textContent = name + '様';
+    showRank(name, official);
+    // 前に入った端末でも、公認になったら次に開いたときに切り替わる
+    fetchRank(name, code, function (o) {
+      var me = null; try { me = JSON.parse(store('amb_me')); } catch (e) {}
+      if (!me || me.code !== code) return; // 別の方に入れ替わっていたら何もしない
+      store('amb_me', JSON.stringify({ name: name, code: code, official: o }));
+      if (o !== !!official) showRank(name, o);
+    });
     $('code').textContent = code;
     $('share').href = 'https://line.me/R/share?text=' + encodeURIComponent(text);
     $('preview').href = invite;
@@ -100,7 +112,7 @@
   }
 
   var saved = store('amb_me');
-  if (saved) { try { var s = JSON.parse(saved); if (s.name && s.code) ready(s.name, s.code); } catch (e) {} }
+  if (saved) { try { var s = JSON.parse(saved); if (s.name && s.code) ready(s.name, s.code, !!s.official); } catch (e) {} }
 
   function post(action, data) {
     return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, data: data }) })
@@ -140,7 +152,7 @@
     post('lookup', { name: name, last4: last4, website: F.namedItem('website').value }).then(function (res) {
       btn.disabled = false; btn.textContent = '次へ';
       if (!res.ok) throw new Error(res.error);
-      if (res.found) { store('amb_me', JSON.stringify({ name: res.name, code: res.code })); ready(res.name, res.code); }
+      if (res.found) { store('amb_me', JSON.stringify({ name: res.name, code: res.code, official: !!res.official })); ready(res.name, res.code, !!res.official); }
       else show('pNo');
     }).catch(function () {
       btn.disabled = false; btn.textContent = '次へ';

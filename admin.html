@@ -73,6 +73,7 @@
   .gd li { display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:13px 14px; margin-bottom:8px; }
   .gd li i { flex:none; width:28px; height:28px; border-radius:50%; background:var(--gold); color:#fff; font-style:normal; font-weight:600; text-align:center; line-height:28px; }
   .gd li b { display:block; font-size:16px; line-height:1.5; } .gd li span { display:block; font-size:13px; color:#555; line-height:1.6; margin-top:2px; }
+  .pill.kn { background:linear-gradient(180deg,#FFF0B8,#E3B445); color:#4A3206; font-weight:600; }
   .addbtn { display:block; margin:10px 12px 0; padding:12px; border-radius:12px; border:1px dashed var(--gold); background:#fffaf0; color:var(--navy); font-weight:600; font-size:15px; width:calc(100% - 24px); }
   .shopc { display:flex; gap:12px; align-items:center; }
   .shopc img, .shopc .noimg { width:64px; height:64px; border-radius:10px; object-fit:cover; background:#eee; flex-shrink:0; }
@@ -235,6 +236,8 @@ function doLogin() {
 }
 $('lBtn').onclick = doLogin;
 $('lNo').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
+// 公認アンバサダー：紐付いた紹介が1組でも成約していれば公認（サーバーの officialIds_ と同じ条件）
+function isOfficial(id) { return DATA.ref.some(function (o) { return o['紐付け登録ID'] === id && isDone(o); }); }
 function isDone(o) { return ['成約', '施行済', '申請済', '振込済'].indexOf(o['ステータス']) >= 0; }
 function renderQr() {
   if (!DATA || !DATA.qr || $('qrs').children.length) return;
@@ -320,7 +323,7 @@ function render() {
         (o['情報カードFAX日'] ? '<span class="pill fax ok">FAX済</span>' : (o['ステータス'] === 'キャンセル' ? '' : '<span class="pill fax ng">FAX未</span>')) + '</div>' +
         '<div class="s">紹介者：' + esc(o['紹介者氏名']) + '　受付：' + esc(o['受付日時']) + (o['施行日'] ? '　施行：' + esc(o['施行日']) : '') + '</div></div>';
     } else {
-      html += '<div class="card" data-id="' + esc(o['受付ID']) + '"><div class="t">' + esc(o['氏名']) + '様' +
+      html += '<div class="card" data-id="' + esc(o['受付ID']) + '"><div class="t">' + esc(o['氏名']) + '様' + (isOfficial(o['受付ID']) ? '<span class="pill kn">👑 公認</span>' : '') +
         (o['登録番号'] ? '<span class="pill">No.' + esc(o['登録番号']) + '</span>' : '<span class="pill">番号未入力</span>') + '</div>' +
         '<div class="s">挙式日：' + esc(o['挙式日']) + '　登録：' + esc(o['受付日時']) + (o['紹介コード'] ? '　コード：' + esc(o['紹介コード']) : '') + '</div></div>';
     }
