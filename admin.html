@@ -104,6 +104,10 @@
   .filt { margin:10px 12px 0; padding:10px 14px; background:#FDECEC; color:#a33; border-radius:10px; font-size:13px; display:none; }
   .filt a { color:#a33; margin-left:8px; }
   .delz { text-align:center; padding:8px 0 28px; } .del { background:none; border:none; color:#C0392B; font-size:14px; text-decoration:underline; }
+  .post .pth { display:block; position:relative; border-radius:10px; overflow:hidden; background:#3a332d; min-height:120px; margin-bottom:10px; text-decoration:none; }
+  .post .pth img { width:100%; max-height:320px; object-fit:contain; display:block; background:#3a332d; }
+  .post .pth span { position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; border-radius:999px; padding:4px 10px; }
+  .post .t { font-weight:600; font-size:15px; } .post .s { font-size:12px; color:var(--sub); margin-top:4px; }
   .hrow { display:flex; align-items:center; justify-content:space-between; }
   .mini { background:#fff; border:1px solid var(--navy); color:var(--navy); border-radius:999px; font-size:13px; font-weight:600; padding:5px 12px; letter-spacing:0; }
   .who { position:absolute; right:16px; top:15px; font-size:12px; opacity:.85; }
@@ -252,6 +256,7 @@ function goTab(t) {
 function renderHome() {
   $('addShop').style.display = 'none';
   if (!SHOPS) loadShops(function () { renderHome(); });
+  if (!POSTS) loadPosts(function () { renderHome(); });
   if (!DATA) return;
   // 手数料申請がまだ：ステータスが「施行済」か施行日が入っていて、申請書をまだ送っていない（申請済・振込済・キャンセルは除く）
   var todo = DATA.ref.filter(function (o) { var s = o['ステータス'];
@@ -274,6 +279,7 @@ function renderHome() {
     ['ステータス未設定の紹介', noStat.length, 'ref']
   ];
   if (SHOPS) items.push(['非掲載の提携店', SHOPS.shops.filter(function (s) { return !s.show; }).length, 'shop']);
+  if (POSTS) items.unshift(['承認待ちの投稿（提携店の写真・動画）', POSTS.filter(function (p) { return p.state === '承認待ち'; }).length, 'posts']);
   // FAXしていない情報カードがあれば、いちばん上に赤い帯で知らせる
   $('faxAlert').style.display = noFax.length ? 'block' : 'none';
   $('faxAlert').innerHTML = '⚠️ 本社にFAXしていない情報カードが ' + noFax.length + ' 件あります<small>タップして確認する ›</small>';
@@ -281,7 +287,9 @@ function renderHome() {
   $('todos').innerHTML = items.map(function (x) {
     return '<div class="todo' + (x[1] ? '' : ' ok') + '" data-go="' + x[2] + '"><span>' + esc(x[0]) + '</span>' + (x[1] ? '<b>' + x[1] + '件 ›</b>' : '<span>なし</span>') + '</div>';
   }).join('');
-  Array.prototype.forEach.call($('todos').children, function (el) { el.onclick = function () { FAXONLY = el.textContent.indexOf('FAX') >= 0; goTab(el.dataset.go); }; });
+  Array.prototype.forEach.call($('todos').children, function (el) { el.onclick = function () {
+    if (el.dataset.go === 'posts') { openPosts('承認待ち'); return; }
+    FAXONLY = el.textContent.indexOf('FAX') >= 0; goTab(el.dataset.go); }; });
 }
 function render() {
   renderQr();
@@ -442,7 +450,38 @@ function openDetail(id) {
 }
 
 // ===== 提携店 =====
-var SHOPS = null;
+var SHOPS = null, POSTS = null;
+function loadPosts(cb) { call('adminPosts', [KEY], function (d) { POSTS = d; if (cb) cb(); }); }
+// 提携店の写真・動画の投稿：承認待ち → 公開／非公開／削除
+function openPosts(state, shopId) {
+  if (!POSTS) { loadPosts(function () { openPosts(state, shopId); }); return; }
+  var ST = ['承認待ち', '公開', '非公開'];
+  state = state || (shopId ? '' : '承認待ち');
+  var rows = POSTS.filter(function (p) { return (!state || p.state === state) && (!shopId || p.shopId === shopId); });
+  var tabs = '<div class="rowbtn" style="margin-bottom:12px">' + [''].concat(ST).map(function (x) {
+    var n = POSTS.filter(function (p) { return (!x || p.state === x) && (!shopId || p.shopId === shopId); }).length;
+    return '<button class="btn ' + (x === state ? 'p' : 'o') + '" data-st="' + x + '">' + (x || 'すべて') + ' ' + n + '</button>';
+  }).join('') + '</div>';
+  var h = tabs + (rows.length ? rows.map(function (p) {
+    var th = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.file) + '&sz=w600', view = 'https://drive.google.com/file/d/' + encodeURIComponent(p.file) + '/view';
+    return '<div class="sec post"><a href="' + view + '" target="_blank" rel="noopener" class="pth"><img src="' + th + '" onerror="this.style.display=\'none\'">' + (p.kind === '動画' ? '<span>▶ 動画を再生</span>' : '<span>🔍 大きく見る</span>') + '</a>' +
+      '<div class="t">' + esc(p.shop) + ' <span class="pill ' + (p.state === '公開' ? '振込済' : p.state === '承認待ち' ? '施行済' : '') + '">' + esc(p.state) + '</span></div>' +
+      '<div class="s">' + esc(p.kind) + '　' + esc(p.name) + ' さん（' + esc(p.no || '番号なし') + '）　' + esc(p.date) + (p.ok ? '<br>公開 ' + esc(p.ok) + ' ' + esc(p.by) : '') + '</div>' +
+      '<div class="rowbtn" style="margin-top:10px">' + (p.state !== '公開' ? '<button class="btn g" data-id="' + esc(p.id) + '" data-to="公開">公開する</button>' : '') +
+      (p.state !== '非公開' ? '<button class="btn o" data-id="' + esc(p.id) + '" data-to="非公開">' + (p.state === '承認待ち' ? '載せない' : '非公開にする') + '</button>' : '') +
+      '<button class="btn o" data-id="' + esc(p.id) + '" data-to="削除">削除</button></div></div>';
+  }).join('') : '<div class="empty">' + (state ? state + 'の' : '') + '投稿はありません</div>');
+  openSheet(shopId ? 'このお店の投稿' : '提携店の写真・動画', h);
+  Array.prototype.forEach.call($('dBody').querySelectorAll('[data-st]'), function (b) { b.onclick = function () { openPosts(b.dataset.st, shopId); }; });
+  Array.prototype.forEach.call($('dBody').querySelectorAll('[data-to]'), function (b) {
+    b.onclick = function () {
+      var to = b.dataset.to;
+      if (to === '削除' && !confirm('この投稿を削除します。写真・動画のファイルも消えます。よろしいですか？')) return;
+      busy(true);
+      call('adminPostSet', [KEY, b.dataset.id, to], function (msg) { loadPosts(function () { busy(false); toast(msg + '（お客様の画面には5分ほどで反映）'); openPosts(state, shopId); if (TAB === 'home') renderHome(); }); });
+    };
+  });
+}
 function loadShops(cb) { call('adminPartners', [KEY], function (d) { SHOPS = d; if (cb) cb(); else render(); }); }
 function renderShops() {
   $('addShop').style.display = 'block';
@@ -609,11 +648,19 @@ function shopForm(s) {
     '<label class="f"><span>ひとこと紹介</span><textarea id="fText" rows="3">' + esc(s.text || '') + '</textarea></label>' +
     '<label class="f"><span>特典（お客様の画面で目立たせます）</span><textarea id="fPerk" rows="2" placeholder="例）アンジェリカ ノートルダムの紹介で10％OFF">' + esc(s.perk || '') + '</textarea></label>' +
     fld('エリア・住所', 'fArea', s.area, ' placeholder="例）堺市中区 深井駅から徒歩5分"') +
-    fld('電話番号（予約ボタンでかかります）', 'fTel', s.tel, ' inputmode="tel"') +
+    fld('電話番号', 'fTel', s.tel, ' inputmode="tel"') +
+    fld('予約ページのURL（ホットペッパーなど）', 'fRsvUrl', s.rsvUrl, ' inputmode="url" placeholder="https://"') +
+    fld('LINEのURL', 'fLine', s.line, ' inputmode="url" placeholder="https://lin.ee/…"') +
+    fld('InstagramのURL', 'fInsta', s.insta, ' inputmode="url" placeholder="https://www.instagram.com/…"') +
+    '<div class="f"><span class="fl">「予約する」に出すもの（お店の希望に合わせて）</span>' + ['電話', '予約ページ', 'LINE', 'Instagram'].map(function (w) {
+      var on = !s.ways || String(s.ways).split(',').indexOf(w) >= 0;
+      return '<label class="chk"><input type="checkbox" class="fWay" value="' + w + '"' + (on ? ' checked' : '') + '> ' + w + '</label>';
+    }).join('') + '<div class="note">入力のある方法だけが出ます。</div></div>' +
     fld('メールアドレス（任意・お客様には出ません）', 'fMail', s.email, ' inputmode="email"') +
     fld('並び順（小さい数字ほど上）', 'fOrder', s.order, ' inputmode="numeric"') +
     '<label class="f"><span>メモ（非公開）</span><textarea id="fMemo" rows="2">' + esc(s.memo || '') + '</textarea></label></div>' +
     (s.id ? '<div class="note">予約タップ ' + (s.taps || 0) + '回　登録 ' + esc(s.date || '') + ' ' + esc(s.by || '') + '</div>' : '') +
+    (s.id && POSTS ? '<div class="btns" style="padding-bottom:0"><button class="btn o" id="bShopPosts">このお店の投稿（' + POSTS.filter(function (x) { return x.shopId === s.id; }).length + '件）</button></div>' : '') +
     '<div class="btns"><button class="btn p" id="bShopSave">保存する</button></div>');
   function prev() { var u = $('fImg').value; $('fPrev').src = u; $('fPrev').style.display = u ? 'block' : 'none'; $('fPh').style.display = u ? 'none' : 'flex'; }
   prev();
@@ -648,10 +695,13 @@ function shopForm(s) {
     };
     rd.readAsDataURL(file);
   };
+  if ($('bShopPosts')) $('bShopPosts').onclick = function () { openPosts('', s.id); };
   $('bShopSave').onclick = function () {
     var f = { id: s.id || '', placeId: s.placeId || '', map: s.map || '', show: $('fShow').checked, cat: $('sCat').value, name: $('fName').value, url: $('fUrl').value.trim(),
       img: $('fImg').value, video: $('fVideo').value.trim(), text: $('fText').value, perk: $('fPerk').value, area: $('fArea').value, tel: $('fTel').value,
-      email: $('fMail').value.trim(), order: $('fOrder').value.trim(), memo: $('fMemo').value };
+      email: $('fMail').value.trim(), order: $('fOrder').value.trim(), memo: $('fMemo').value,
+      rsvUrl: $('fRsvUrl').value.trim(), line: $('fLine').value.trim(), insta: $('fInsta').value.trim(),
+      ways: Array.prototype.filter.call(document.querySelectorAll('.fWay'), function (c) { return c.checked; }).map(function (c) { return c.value; }).join(',') };
     busy(true);
     call('adminSavePartner', [KEY, f], function () { busy(false); toast('保存しました'); $('sheet').classList.remove('on'); loadShops(); });
   };

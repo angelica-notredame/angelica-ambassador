@@ -7,103 +7,329 @@
 <link rel="stylesheet" href="style.css?v=e">
 <style>
   .tabs { display:flex; flex-wrap:wrap; gap:8px; padding:4px 0 12px; }
-  .tabs::-webkit-scrollbar { display:none; }
   .tab { flex:0 0 auto; width:auto; margin:0; letter-spacing:0; border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:14px; color:var(--ink); white-space:nowrap; }
   .tab.on { background:var(--ink); color:#fff; border-color:var(--ink); }
   .tab small { color:var(--sub); margin-left:4px; } .tab.on small { color:#ddd; }
-  .shop { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:14px; }
-  .shop img { width:100%; height:180px; object-fit:cover; display:block; background:#eee; }
-  .shop .in { padding:14px 16px 16px; }
-  .shop .cat { font-size:11px; color:var(--gold); letter-spacing:.12em; }
-  .shop h2 { font-size:18px; margin:2px 0 6px; font-weight:600; }
-  .shop p { font-size:14px; margin:0; color:var(--ink); }
-  .perk { margin-top:10px; background:#faf3e6; border:1px dashed var(--gold); border-radius:8px; padding:8px 10px; font-size:13px; }
+  /* 一覧のカード（タップでお店のページへ） */
+  .shop { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:14px; }
+  .shop img { width:100%; height:170px; object-fit:cover; display:block; background:#eee; }
+  .shop .in { padding:12px 16px 14px; }
+  .cat { font-size:11px; color:var(--gold); letter-spacing:.12em; }
+  .shop h2 { font-size:18px; margin:2px 0 4px; font-weight:600; }
+  .shop p { font-size:13px; margin:0; color:var(--sub); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .shop .more { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:13px; }
+  .shop .more span:last-child { color:var(--gold); font-weight:600; }
+  .badge { font-size:11px; background:#faf3e6; color:var(--gold); border:1px solid var(--gold); border-radius:999px; padding:2px 8px; margin-right:4px; }
+  .perk { margin-top:12px; background:#faf3e6; border:1px dashed var(--gold); border-radius:8px; padding:8px 10px; font-size:13px; }
   .perk b { color:var(--gold); margin-right:6px; }
-  .vid { position:relative; margin-top:12px; border-radius:10px; overflow:hidden; aspect-ratio:16/9; background:#000; cursor:pointer; }
+  /* お店のページ */
+  .back { display:inline-block; font-size:14px; color:var(--ink); text-decoration:none; padding:4px 0 12px; }
+  .hero { width:calc(100% + 40px); margin:0 -20px; height:230px; object-fit:cover; display:block; background:#eee; }
+  .sp h2 { font-size:22px; margin:12px 0 6px; font-weight:600; }
+  .sp .txt { font-size:14px; margin:0; white-space:pre-wrap; }
+  .area { font-size:13px; color:var(--sub); margin-top:10px; }
+  .acts { display:flex; gap:8px; margin-top:16px; }
+  .acts a { flex:1; text-align:center; text-decoration:none; font-size:14px; border:1px solid var(--ink); color:var(--ink); border-radius:999px; padding:11px 8px; white-space:nowrap; }
+  .acts a.rsv { background:var(--ink); color:#fff; font-weight:600; flex:1.6; }
+  .h3 { font-size:15px; font-weight:600; margin:28px 0 10px; display:flex; justify-content:space-between; align-items:baseline; }
+  .h3 small { font-weight:400; color:var(--sub); font-size:12px; }
+  .vid { position:relative; border-radius:10px; overflow:hidden; aspect-ratio:16/9; background:#000; cursor:pointer; }
   .vid img { width:100%; height:100%; object-fit:cover; opacity:.85; }
-  .vid .pl { position:absolute; left:50%; top:50%; width:60px; height:42px; margin:-21px 0 0 -30px; background:rgba(0,0,0,.65); border-radius:12px; }
-  .vid .pl:after { content:''; position:absolute; left:24px; top:12px; border-style:solid; border-width:9px 0 9px 15px; border-color:transparent transparent transparent #fff; }
-  .vid .vl { position:absolute; left:10px; bottom:8px; color:#fff; font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .pl { position:absolute; left:50%; top:50%; width:52px; height:38px; margin:-19px 0 0 -26px; background:rgba(0,0,0,.6); border-radius:10px; pointer-events:none; }
+  .pl:after { content:''; position:absolute; left:20px; top:11px; border-style:solid; border-width:8px 0 8px 14px; border-color:transparent transparent transparent #fff; }
   .vid iframe { width:100%; height:100%; border:0; display:block; }
-  .area { font-size:12px; color:var(--sub); margin-top:8px; }
-  .links { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-  .links a { flex:1; min-width:96px; white-space:nowrap; text-align:center; text-decoration:none; font-size:13px; border:1px solid var(--ink); color:var(--ink); border-radius:999px; padding:8px 10px; }
-  .links a.rsv { background:var(--ink); color:#fff; font-weight:600; flex:2; }
-  .modal { position:fixed; inset:0; background:rgba(30,20,10,.45); display:none; align-items:center; justify-content:center; padding:24px; z-index:9; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; }
+  .grid div { position:relative; aspect-ratio:1; background:#3a332d; cursor:pointer; overflow:hidden; border-radius:4px; }
+  .grid img { width:100%; height:100%; object-fit:cover; display:block; }
+  .grid .pl { width:36px; height:26px; margin:-13px 0 0 -18px; border-radius:7px; }
+  .grid .pl:after { left:14px; top:7px; border-width:6px 0 6px 10px; }
+  .none { font-size:13px; color:var(--sub); background:#fff; border:1px dashed var(--line); border-radius:10px; padding:18px; text-align:center; }
+  .postb { margin-top:12px; background:#fff; color:var(--ink); border:1px solid var(--gold); letter-spacing:0; font-size:15px; padding:13px; }
+  .postb b { color:var(--gold); }
+  /* 小窓 */
+  .modal { position:fixed; inset:0; background:rgba(30,20,10,.5); display:none; align-items:center; justify-content:center; padding:20px; z-index:9; }
   .modal.on { display:flex; }
-  .mbox { background:#fff; border-radius:16px; padding:24px 20px 18px; max-width:360px; width:100%; text-align:center; }
-  .mbox h3 { margin:0 0 6px; font-size:18px; } .mbox .shopn { font-size:14px; color:var(--sub); }
-  .mbox .tip { background:#faf3e6; border-radius:10px; padding:10px 12px; font-size:13px; margin:14px 0 4px; text-align:left; }
-  .mbox a, .mbox button { display:block; letter-spacing:0; width:100%; margin-top:10px; padding:13px; border-radius:999px; font-size:15px; text-decoration:none; box-sizing:border-box; }
-  .mbox a { background:var(--ink); color:#fff; } .mbox button { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .mbox { background:#fff; border-radius:16px; padding:22px 20px 18px; max-width:380px; width:100%; max-height:90vh; overflow:auto; }
+  .mbox h3 { margin:0 0 4px; font-size:18px; text-align:center; } .mbox .shopn { font-size:13px; color:var(--sub); text-align:center; }
+  .tip { background:#faf3e6; border-radius:10px; padding:10px 12px; font-size:13px; margin:14px 0 4px; }
+  .mbox .go, .mbox .btn { display:block; letter-spacing:0; width:100%; margin-top:10px; padding:13px; border-radius:999px; font-size:15px; text-decoration:none; text-align:center; box-sizing:border-box; border:0; background:var(--ink); color:#fff; }
+  .mbox .btn.o { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .mbox label { margin:12px 0 4px; font-size:13px; }
+  .mbox .err { color:var(--err); font-size:13px; margin-top:8px; display:none; }
+  .picks { display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin-top:8px; }
+  .picks div { position:relative; aspect-ratio:1; background:#3a332d; border-radius:4px; overflow:hidden; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .picks img, .picks video { width:100%; height:100%; object-fit:cover; }
+  .picks i { position:absolute; right:2px; top:2px; width:20px; height:20px; border-radius:50%; background:rgba(0,0,0,.6); font-style:normal; line-height:20px; text-align:center; cursor:pointer; }
+  .bar { height:8px; background:#eee; border-radius:4px; overflow:hidden; margin-top:14px; } .bar div { height:100%; width:0; background:var(--gold); transition:width .2s; }
+  .ptxt { font-size:13px; color:var(--sub); text-align:center; margin-top:8px; }
+  .lb { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; z-index:10; flex-direction:column; }
+  .lb.on { display:flex; }
+  .lb img { max-width:100%; max-height:80vh; } .lb iframe { width:100%; max-width:560px; aspect-ratio:9/16; max-height:78vh; border:0; }
+  .lb .who { color:#ddd; font-size:13px; margin-top:10px; }
+  .lb .x { position:absolute; right:12px; top:10px; width:40px; height:40px; margin:0; padding:0; background:rgba(255,255,255,.15); border-radius:50%; font-size:20px; letter-spacing:0; }
   .empty { text-align:center; color:var(--sub); padding:50px 10px; font-size:14px; }
   .foot { font-size:12px; color:var(--sub); text-align:center; margin-top:28px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">ANGELICA NOTRE DAME</div>
-  <h1>提携店のご紹介</h1>
-  <p class="lead">アンジェリカ ノートルダムと提携している<br>地域のお店をご紹介します。</p>
-  <div class="tabs" id="tabs"></div>
-  <div id="list"><div class="empty">読み込み中…</div></div>
-  <div class="modal" id="modal"><div class="mbox"><h3>お電話しますか？</h3><div class="shopn" id="mName"></div>
-    <div class="tip">※お電話のときに「<b>アンジェリカ ノートルダムからの紹介</b>」とお伝えください。</div>
-    <a id="mTel" href="#">電話する</a><button id="mClose">やめる</button></div></div>
+  <div id="listView">
+    <div class="brand">ANGELICA NOTRE DAME</div>
+    <h1>提携店のご紹介</h1>
+    <p class="lead">アンジェリカ ノートルダムと提携している<br>地域のお店をご紹介します。</p>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"><div class="empty">読み込み中…</div></div>
+  </div>
+  <div id="shopView" style="display:none"></div>
   <p class="foot">掲載店の情報は変わることがあります。くわしくは各店舗へおたずねください。<br>住所の一部は © OpenStreetMap contributors</p>
 </div>
+
+<!-- 予約する -->
+<div class="modal" id="mRsv"><div class="mbox"><h3>予約する</h3><div class="shopn" id="rName"></div>
+  <div class="tip">※予約のときに「<b>アンジェリカ ノートルダムからの紹介</b>」とお伝えください。</div>
+  <div id="rWays"></div><button class="btn o" data-close>やめる</button></div></div>
+
+<!-- 写真・動画を投稿する -->
+<div class="modal" id="mPost"><div class="mbox" id="pBox"></div></div>
+
+<!-- 大きく見る -->
+<div class="lb" id="lb"><button class="x" id="lbX">×</button><div id="lbIn"></div><div class="who" id="lbWho"></div></div>
+
 <script src="config.js?v=20261227"></script>
 <script>
 (function () {
   var CATS = ['飲食店', '美容室', 'ネイルサロン', 'アイラッシュサロン', '指輪ショップ', 'その他'];
-  var shops = [], cur = new URLSearchParams(location.search).get('cat') || 'すべて';
+  var shops = [], cur = new URLSearchParams(location.search).get('cat') || 'すべて', loaded = false;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function safeUrl(u) { return /^https?:\/\//.test(u) ? u : ''; }
-  function render() {
+  function safeUrl(u) { return /^https?:\/\//.test(u || '') ? u : ''; }
+  function fid(f) { return /^[\w-]{20,}$/.test(f || '') ? f : ''; }
+  function thumb(f, w) { return 'https://drive.google.com/thumbnail?id=' + f + '&sz=w' + (w || 600); }
+  function api(action, data) {
+    return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, data: data || {} }) })
+      .then(function (r) { return r.json(); });
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function shopById(id) { return shops.filter(function (s) { return s.id === id; })[0]; }
+
+  // ===== 一覧 =====
+  function renderList() {
     var all = ['すべて'].concat(CATS);
     $('tabs').innerHTML = all.map(function (c) {
       var n = c === 'すべて' ? shops.length : shops.filter(function (s) { return s.cat === c; }).length;
       return '<button class="tab' + (c === cur ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '<small>' + n + '</small></button>';
     }).join('');
-    Array.prototype.forEach.call($('tabs').children, function (b) { b.onclick = function () { cur = b.dataset.c; render(); }; });
+    Array.prototype.forEach.call($('tabs').children, function (b) { b.onclick = function () { cur = b.dataset.c; renderList(); }; });
     var list = shops.filter(function (s) { return cur === 'すべて' || s.cat === cur; });
-    if (!list.length) { $('list').innerHTML = '<div class="empty">' + (cur === 'すべて' ? '' : esc(cur) + 'の') + '提携店は、ただいま準備中です。<br>もうしばらくお待ちください。</div>'; return; }
+    if (!list.length) { $('list').innerHTML = '<div class="empty">' + (loaded ? (cur === 'すべて' ? '' : esc(cur) + 'の') + '提携店は、ただいま準備中です。<br>もうしばらくお待ちください。' : '読み込み中…') + '</div>'; return; }
     $('list').innerHTML = list.map(function (s) {
-      var links = '';
-      if (safeUrl(s.url)) links += '<a href="' + esc(s.url) + '">お店のページ</a>';
-      if (safeUrl(s.map)) links += '<a href="' + esc(s.map) + '">地図</a>';
-      if (s.tel) links = '<a href="#" class="rsv" data-i="' + shops.indexOf(s) + '">予約する</a>' + links;
-      return '<div class="shop">' + (safeUrl(s.img) ? '<img src="' + esc(s.img) + '" alt="" loading="lazy">' : '') +
-        '<div class="in"><div class="cat">' + esc(s.cat) + '</div><h2>' + esc(s.name) + '</h2>' +
-        (s.text ? '<p>' + esc(s.text) + '</p>' : '') +
-        (s.perk ? '<div class="perk"><b>特典</b>' + esc(s.perk) + '</div>' : '') +
-        (/^[\w-]{11}$/.test(s.video || '') ? '<div class="vid" data-v="' + esc(s.video) + '"><img src="https://i.ytimg.com/vi/' + esc(s.video) + '/hqdefault.jpg" alt="" loading="lazy"><span class="pl"></span><span class="vl">お店の紹介動画</span></div>' : '') +
-        (s.area ? '<div class="area">' + esc(s.area) + '</div>' : '') +
-        (links ? '<div class="links">' + links + '</div>' : '') + '</div></div>';
+      var n = (s.posts || []).length, tags = '';
+      if (s.perk) tags += '<span class="badge">特典あり</span>';
+      if (n) tags += '<span class="badge">写真・動画 ' + n + '</span>';
+      return '<a class="shop" href="?shop=' + encodeURIComponent(s.id) + '" data-id="' + esc(s.id) + '">' + (safeUrl(s.img) ? '<img src="' + esc(s.img) + '" alt="" loading="lazy">' : '') +
+        '<div class="in"><div class="cat">' + esc(s.cat) + '</div><h2>' + esc(s.name) + '</h2>' + (s.text ? '<p>' + esc(s.text) + '</p>' : '') +
+        '<div class="more"><span>' + tags + '</span><span>くわしく見る ›</span></div></div></a>';
     }).join('');
-    Array.prototype.forEach.call($('list').querySelectorAll('.vid'), function (v) {
-      v.onclick = function () { if (v.querySelector('iframe')) return; v.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.dataset.v + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; };
-    });
-    Array.prototype.forEach.call($('list').querySelectorAll('.rsv'), function (b) {
-      b.onclick = function (e) { e.preventDefault(); openCall(shops[Number(b.dataset.i)]); };
+    Array.prototype.forEach.call($('list').querySelectorAll('.shop'), function (a) {
+      a.onclick = function (e) { e.preventDefault(); history.pushState({ shop: a.dataset.id }, '', '?shop=' + encodeURIComponent(a.dataset.id)); route(); };
     });
   }
-  function openCall(s) {
-    $('mName').textContent = s.name;
-    $('mTel').href = 'tel:' + s.tel.replace(/[^0-9+]/g, '');
-    $('mTel').textContent = '電話する（' + s.tel + '）';
-    $('mTel').onclick = function () {
-      try { navigator.sendBeacon(window.API_URL, new Blob([JSON.stringify({ action: 'tap', data: { id: s.id } })], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+
+  // ===== お店のページ =====
+  var WAYS = [['電話', 'tel'], ['予約ページ', 'rsvUrl'], ['LINE', 'line'], ['Instagram', 'insta']];
+  function waysOf(s) {
+    var want = String(s.ways || '').split(',').filter(Boolean);
+    return WAYS.filter(function (w) { return s[w[1]] && (w[1] === 'tel' || safeUrl(s[w[1]])) && (!want.length || want.indexOf(w[0]) >= 0); });
+  }
+  function renderShop(s) {
+    window.scrollTo(0, 0);
+    var ways = waysOf(s), posts = (s.posts || []).filter(function (p) { return fid(p.f); });
+    var h = '<a class="back" href="./partners" id="bBack">‹ 提携店の一覧</a>';
+    if (safeUrl(s.img)) h += '<img class="hero" src="' + esc(s.img) + '" alt="">';
+    h += '<div class="sp"><div class="cat" style="margin-top:14px">' + esc(s.cat) + '</div><h2>' + esc(s.name) + '</h2>' + (s.text ? '<p class="txt">' + esc(s.text) + '</p>' : '');
+    if (s.perk) h += '<div class="perk"><b>特典</b>' + esc(s.perk) + '</div>';
+    if (s.area) h += '<div class="area">📍 ' + esc(s.area) + '</div>';
+    var acts = '';
+    if (ways.length) acts += '<a href="#" class="rsv" id="bRsv">予約する</a>';
+    if (safeUrl(s.map)) acts += '<a href="' + esc(s.map) + '" target="_blank" rel="noopener">地図</a>';
+    if (safeUrl(s.url)) acts += '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">お店のHP</a>';
+    if (acts) h += '<div class="acts">' + acts + '</div>';
+    if (/^[\w-]{11}$/.test(s.video || '')) h += '<div class="h3">お店の紹介動画</div><div class="vid" id="yt" data-v="' + esc(s.video) + '"><img src="https://i.ytimg.com/vi/' + esc(s.video) + '/hqdefault.jpg" alt=""><span class="pl"></span></div>';
+    h += '<div class="h3">卒花さんの写真・動画<small>' + (posts.length ? posts.length + '件' : '') + '</small></div>';
+    h += posts.length ? '<div class="grid">' + posts.map(function (p, i) {
+      return '<div data-i="' + i + '"><img src="' + thumb(p.f, 400) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' + (p.t === 'v' ? '<span class="pl"></span>' : '') + '</div>';
+    }).join('') + '</div>' : '<div class="none">まだ投稿がありません。<br>このお店に行ったら、写真や動画を見せてください！</div>';
+    h += '<button class="postb" id="bPost">📷 写真・動画を投稿する<br><b>アンジェリカ ノートルダムのアンバサダーの方</b></button></div>';
+    $('shopView').innerHTML = h;
+    $('bBack').onclick = function (e) { e.preventDefault(); if (history.state && history.state.shop) history.back(); else { history.replaceState({}, '', './partners'); route(); } };
+    if ($('bRsv')) $('bRsv').onclick = function (e) { e.preventDefault(); openRsv(s, ways); };
+    if ($('yt')) $('yt').onclick = function () { var v = $('yt'); if (v.querySelector('iframe')) return; v.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.dataset.v + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; };
+    Array.prototype.forEach.call($('shopView').querySelectorAll('.grid div'), function (d) { d.onclick = function () { openLb(posts[Number(d.dataset.i)]); }; });
+    $('bPost').onclick = function () { openPost(s); };
+    document.title = s.name + '｜提携店のご紹介｜アンジェリカ ノートルダム';
+  }
+  function route() {
+    var id = new URLSearchParams(location.search).get('shop'), s = id && shopById(id);
+    $('listView').style.display = s ? 'none' : 'block';
+    $('shopView').style.display = s ? 'block' : 'none';
+    if (s) renderShop(s); else { document.title = '提携店のご紹介｜アンジェリカ ノートルダム'; renderList(); }
+  }
+  window.onpopstate = route;
+
+  // ----- 予約する -----
+  function tap(s) { try { navigator.sendBeacon(window.API_URL, new Blob([JSON.stringify({ action: 'tap', data: { id: s.id } })], { type: 'text/plain;charset=utf-8' })); } catch (e) {} }
+  function openRsv(s, ways) {
+    $('rName').textContent = s.name;
+    $('rWays').innerHTML = ways.map(function (w) {
+      if (w[1] === 'tel') return '<a class="go" href="tel:' + esc(s.tel.replace(/[^0-9+]/g, '')) + '">📞 電話で予約（' + esc(s.tel) + '）</a>';
+      var label = { rsvUrl: '🗓 予約ページで予約', line: '💬 LINEで予約', insta: '📷 Instagramで予約' }[w[1]];
+      return '<a class="go" href="' + esc(s[w[1]]) + '" target="_blank" rel="noopener">' + label + '</a>';
+    }).join('');
+    Array.prototype.forEach.call($('rWays').children, function (a) { a.addEventListener('click', function () { tap(s); }); });
+    $('mRsv').classList.add('on');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.hasAttribute('data-close')) { if (m.id === 'mPost' && BUSY) return; m.classList.remove('on'); } });
+  });
+
+  // ----- 大きく見る -----
+  function openLb(p) {
+    $('lbIn').innerHTML = p.t === 'v' ? '<iframe src="https://drive.google.com/file/d/' + p.f + '/preview" allow="autoplay" allowfullscreen></iframe>' : '<img src="' + thumb(p.f, 1600) + '" alt="">';
+    $('lbWho').textContent = p.n ? p.n + ' さんの投稿' : '';
+    $('lb').classList.add('on');
+  }
+  $('lbX').onclick = $('lb').onclick = function (e) { if (e.target === $('lb') || e.target === $('lbX')) { $('lb').classList.remove('on'); $('lbIn').innerHTML = ''; } };
+
+  // ===== 写真・動画の投稿（アンバサダーだけ。確認してから公開） =====
+  var BUSY = false, PICKS = [];
+  function openPost(s) {
+    PICKS = [];
+    if (store('amb_ptok')) postForm(s); else postAuth(s);
+    $('mPost').classList.add('on');
+  }
+  function postAuth(s, msg) {
+    $('pBox').innerHTML = '<h3>アンバサダーの確認</h3><div class="shopn">投稿はアンバサダーの方だけできます</div>' +
+      (msg ? '<div class="tip">' + esc(msg) + '</div>' : '') +
+      '<label>お名前（アンバサダー登録のお名前）</label><input type="text" id="aName" autocomplete="name">' +
+      '<label>携帯電話の下4桁</label><input type="tel" id="aTel" inputmode="numeric" maxlength="4">' +
+      '<div class="err" id="aErr"></div><button class="btn" id="aGo">次へ</button><button class="btn o" data-close>やめる</button>' +
+      '<div class="ptxt">アンバサダーのご登録がまだの方は <a href="./?from=partners">こちら</a></div>';
+    $('aGo').onclick = function () {
+      var name = $('aName').value.trim(), l4 = $('aTel').value.normalize('NFKC').replace(/\D/g, '');
+      $('aErr').style.display = 'none';
+      if (!name || l4.length !== 4) { $('aErr').textContent = 'お名前と、携帯電話の下4桁を入れてください'; $('aErr').style.display = 'block'; return; }
+      $('aGo').disabled = true; $('aGo').textContent = '確認しています…';
+      api('postAuth', { name: name, last4: l4 }).then(function (r) {
+        $('aGo').disabled = false; $('aGo').textContent = '次へ';
+        if (r.ok && r.found && r.tok) { store('amb_ptok', r.tok); postForm(s); return; }
+        $('aErr').innerHTML = r.error === 'busy' ? 'ただいま混み合っています。少し待ってからお試しください' : 'アンバサダーの登録が見つかりませんでした。<br>携帯番号を変えた場合は、LINEのトークでお知らせください。';
+        $('aErr').style.display = 'block';
+      }).catch(function () { $('aGo').disabled = false; $('aGo').textContent = '次へ'; $('aErr').textContent = 'つながりませんでした。電波のよいところでもう一度お試しください'; $('aErr').style.display = 'block'; });
     };
-    $('modal').classList.add('on');
   }
-  $('mClose').onclick = function () { $('modal').classList.remove('on'); };
-  $('modal').onclick = function (e) { if (e.target === $('modal')) $('modal').classList.remove('on'); };
-  fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'partners' }) })
-    .then(function (r) { return r.json(); })
-    .then(function (res) { if (res.ok) { shops = res.shops || []; if (res.cats) CATS = res.cats; } render(); })
-    .catch(function () { render(); });
+  function postForm(s) {
+    $('pBox').innerHTML = '<h3>写真・動画を投稿</h3><div class="shopn">' + esc(s.name) + '</div>' +
+      '<label>写真・動画（10個まで）</label><div class="picks" id="pPicks"></div>' +
+      '<button class="btn o" id="pAdd" style="margin-top:8px">＋ 写真・動画を選ぶ</button><input type="file" id="pFile" accept="image/*,video/*" multiple style="display:none">' +
+      '<label>表示するお名前（ニックネームでOK）</label><input type="text" id="pName" maxlength="20" placeholder="例）さき">' +
+      '<label class="agree" style="margin-top:14px"><input type="checkbox" id="pOk"><span>写っている方の了承を得ています。投稿した写真・動画は、アンジェリカ ノートルダムが確認したうえで、このページに載ります。</span></label>' +
+      '<div class="err" id="pErr"></div><button class="btn" id="pGo">投稿する</button><button class="btn o" data-close>やめる</button>';
+    $('pName').value = store('amb_pname') || '';
+    $('pAdd').onclick = function () { $('pFile').click(); };
+    $('pFile').onchange = function () {
+      Array.prototype.forEach.call(this.files, function (f) { if (PICKS.length < 10 && /^(image|video)\//.test(f.type || (/\.(mov|mp4|m4v)$/i.test(f.name) ? 'video/' : ''))) PICKS.push(f); });
+      this.value = ''; drawPicks();
+    };
+    drawPicks();
+    $('pGo').onclick = function () {
+      var err = '';
+      if (!PICKS.length) err = '写真か動画を選んでください';
+      else if (!$('pName').value.trim()) err = '表示するお名前を入れてください';
+      else if (!$('pOk').checked) err = 'チェックを入れてください';
+      else if (PICKS.some(function (f) { return isVideo(f) && f.size > 300 * 1024 * 1024; })) err = '300MBより大きい動画があります。短く切ってから選んでください';
+      if (err) { $('pErr').textContent = err; $('pErr').style.display = 'block'; return; }
+      store('amb_pname', $('pName').value.trim());
+      sendAll(s, $('pName').value.trim());
+    };
+  }
+  function isVideo(f) { return /^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name); }
+  function drawPicks() {
+    var box = $('pPicks'); if (!box) return;
+    box.innerHTML = PICKS.map(function (f, i) {
+      var u = URL.createObjectURL(f);
+      return '<div>' + (isVideo(f) ? '<video src="' + u + '#t=0.5" muted playsinline preload="metadata"></video><span class="pl" style="width:28px;height:20px;margin:-10px 0 0 -14px"></span>' : '<img src="' + u + '">') + '<i data-i="' + i + '">×</i></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('i'), function (x) { x.onclick = function () { PICKS.splice(Number(x.dataset.i), 1); drawPicks(); }; });
+    $('pAdd').textContent = PICKS.length ? '＋ さらに選ぶ（' + PICKS.length + '/10）' : '＋ 写真・動画を選ぶ';
+  }
+  // 写真は画面で小さくしてから送る
+  function shrink(f) {
+    return new Promise(function (ok, ng) {
+      var im = new Image(), u = URL.createObjectURL(f);
+      im.onload = function () {
+        var sc = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+        ok(cv.toDataURL('image/jpeg', 0.85));
+      };
+      im.onerror = function () { ng(new Error('この写真は読み込めませんでした')); };
+      im.src = u;
+    });
+  }
+  function check(r) { if (r.ok) return r; var e = new Error(r.error === 'auth' ? 'AUTH' : (r.error || 'うまく送れませんでした')); throw e; }
+  // 動画は Googleドライブへ 8MB ずつ送る（途中で切れたら、その分だけ送り直す）
+  function sendVideo(s, f, name, onp) {
+    var mime = f.type || 'video/quicktime';
+    return api('postVideoStart', { tok: store('amb_ptok'), shop: s.id, size: f.size, mime: mime }).then(check).then(function (r) {
+      var CH = 8 * 1024 * 1024;
+      function put(start, tries) {
+        return new Promise(function (ok, ng) {
+          var end = Math.min(start + CH, f.size), x = new XMLHttpRequest();
+          x.open('PUT', r.url);
+          x.setRequestHeader('Content-Range', 'bytes ' + start + '-' + (end - 1) + '/' + f.size);
+          x.upload.onprogress = function (e) { onp((start + e.loaded) / f.size); };
+          x.onload = function () {
+            if (x.status === 308) { ok(put(end, 0)); return; }
+            if (x.status === 200 || x.status === 201) { try { ok(JSON.parse(x.responseText).id); } catch (e) { ng(new Error('うまく送れませんでした')); } return; }
+            retry();
+          };
+          x.onerror = retry;
+          function retry() { if (tries < 3) setTimeout(function () { ok(put(start, tries + 1)); }, 1500 * (tries + 1)); else ng(new Error('動画を送れませんでした。電波のよいところでもう一度お試しください')); }
+          x.send(f.slice(start, end));
+        });
+      }
+      return put(0, 0);
+    }).then(function (id) { return api('postVideoDone', { tok: store('amb_ptok'), shop: s.id, fileId: id, name: name }).then(check); });
+  }
+  function sendAll(s, name) {
+    BUSY = true;
+    var total = PICKS.reduce(function (a, f) { return a + (isVideo(f) ? f.size : 1.5e6); }, 0), doneBytes = 0, i = 0, n = PICKS.length;
+    $('pBox').innerHTML = '<h3>送っています…</h3><div class="shopn">画面を閉じずにお待ちください</div><div class="bar"><div id="pBar"></div></div><div class="ptxt" id="pTxt"></div>';
+    function prog(part) { $('pBar').style.width = Math.min(100, (doneBytes + part) / total * 100) + '%'; }
+    function next() {
+      if (i >= n) return Promise.resolve();
+      var f = PICKS[i], w = isVideo(f) ? f.size : 1.5e6;
+      $('pTxt').textContent = (i + 1) + ' / ' + n + ' 件目' + (isVideo(f) ? '（動画は少し時間がかかります）' : '');
+      var job = isVideo(f) ? sendVideo(s, f, name, function (r) { prog(w * r); })
+        : shrink(f).then(function (d) { prog(w * 0.3); return api('postPhoto', { tok: store('amb_ptok'), shop: s.id, data: d, name: name }).then(check); });
+      return job.then(function () { doneBytes += w; prog(0); i++; return next(); });
+    }
+    next().then(function () {
+      BUSY = false; PICKS = [];
+      $('pBox').innerHTML = '<h3>ありがとうございます！</h3><div class="tip" style="text-align:center">' + n + '件 受け付けました。<br>アンジェリカ ノートルダムで確認したあと、このページに載ります。</div><button class="btn" data-close>閉じる</button>';
+    }).catch(function (e) {
+      BUSY = false;
+      if (e.message === 'AUTH') { store('amb_ptok', null); PICKS = PICKS.slice(i); postAuth(s, 'もう一度、アンバサダーの確認をお願いします'); return; }
+      PICKS = PICKS.slice(i);
+      postForm(s);
+      $('pName').value = name; $('pOk').checked = true;
+      $('pErr').textContent = (i ? i + '件は送れました。' : '') + e.message; $('pErr').style.display = 'block';
+    });
+  }
+
+  api('partners').then(function (res) { if (res.ok) { shops = res.shops || []; if (res.cats) CATS = res.cats; } loaded = true; route(); })
+    .catch(function () { loaded = true; route(); });
+  route();
 })();
 </script>
 </body>
