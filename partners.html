@@ -163,7 +163,7 @@
     if (safeUrl(s.url)) acts += '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">お店のHP</a>';
     if (acts) h += '<div class="acts">' + acts + '</div>';
     if (/^[\w-]{11}$/.test(s.video || '')) h += '<div class="h3">お店の紹介動画</div><div class="vid" id="yt" data-v="' + esc(s.video) + '"><img src="https://i.ytimg.com/vi/' + esc(s.video) + '/hqdefault.jpg" alt=""><span class="pl"></span></div>';
-    h += '<div class="h3">卒花さんの写真・動画<small>' + (posts.length ? posts.length + '件' : '') + '</small></div>';
+    h += '<div class="h3">アンバサダーの投稿<small>' + (posts.length ? posts.length + '件' : '') + '</small></div>';
     h += posts.length ? '<div class="grid">' + posts.map(function (p, i) {
       return '<div data-i="' + i + '"><img src="' + thumb(p.f, 400) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' + (p.t === 'v' ? '<span class="pl"></span>' : '') + '</div>';
     }).join('') + '</div>' : '<div class="none">まだ投稿がありません。<br>このお店に行ったら、写真や動画を見せてください！</div>';
