@@ -103,6 +103,8 @@
   .alert small { display:block; font-weight:400; font-size:12px; opacity:.9; margin-top:2px; }
   .filt { margin:10px 12px 0; padding:10px 14px; background:#FDECEC; color:#a33; border-radius:10px; font-size:13px; display:none; }
   .filt a { color:#a33; margin-left:8px; }
+  .hrow { display:flex; align-items:center; justify-content:space-between; }
+  .mini { background:#fff; border:1px solid var(--navy); color:var(--navy); border-radius:999px; font-size:13px; font-weight:600; padding:5px 12px; letter-spacing:0; }
   .who { position:absolute; right:16px; top:15px; font-size:12px; opacity:.85; }
   .who button { background:none; border:1px solid rgba(255,255,255,.5); color:#fff; border-radius:999px; font-size:11px; padding:2px 8px; margin-left:6px; }
 </style>
@@ -343,7 +345,7 @@ function openDetail(id) {
     h += '<div class="sec"><h3>記録</h3>' + kv(o, ['受付日時', '情報カード送信日時', '紹介料', '申請書送信日']) + '</div>';
   } else {
     $('dTitle').textContent = o['氏名'] + '様';
-    h += '<div class="sec"><h3>アンバサダー</h3>' + kv(o, ['氏名', 'フリガナ', '性別', '生年月日', '携帯電話', '電話番号', 'メールアドレス', '郵便番号', '住所', '職業・会社名', '所属', '挙式日', 'ご結婚記念日', '紹介コード']) + '</div>';
+    h += '<div class="sec" id="profSec"><h3 class="hrow">アンバサダー<button class="mini" id="bEdit">✏️ 編集</button></h3>' + kv(o, ['氏名', 'フリガナ', '性別', '生年月日', '携帯電話', '電話番号', 'メールアドレス', '郵便番号', '住所', '職業・会社名', '所属', '挙式日', 'ご結婚記念日', '紹介コード']) + '</div>';
     h += '<div class="sec"><h3>記録</h3>' + kv(o, ['受付日時', '受付ID', '登録カード送信日']) + '</div>';
   }
   h += '<div class="sec"><h3>管理者が入れる項目</h3>' + DATA.edit[name].map(function (k) { return field(k, o); }).join('') + '</div>';
@@ -401,6 +403,27 @@ function openDetail(id) {
     };
   } else {
     $('bReg').onclick = function () { send('reg', '登録カード'); };
+    // お客様が入れた登録内容を、その場で直す
+    $('bEdit').onclick = function () {
+      var P = [['氏名', 'text'], ['フリガナ', 'text'], ['性別', 'sex'], ['生年月日', 'date'], ['携帯電話', 'tel'], ['電話番号', 'tel'], ['メールアドレス', 'email'],
+        ['郵便番号', 'tel'], ['住所', 'text'], ['職業・会社名', 'text'], ['所属', 'text'], ['挙式日', 'date']];
+      $('profSec').innerHTML = '<h3>アンバサダー（編集中）</h3>' + P.map(function (x) {
+        var k = x[0], v = o[k] || '';
+        if (x[1] === 'sex') return '<label class="f"><span>' + k + '</span><select data-p="' + k + '">' + ['', '女', '男'].map(function (s) { return '<option' + (s === v ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>';
+        var ex = x[1] === 'tel' ? ' inputmode="numeric"' : '';
+        return '<label class="f"><span>' + k + (x[1] === 'tel' ? '（ハイフン無し）' : '') + '</span><input type="' + (x[1] === 'tel' ? 'text' : x[1]) + '" data-p="' + k + '" value="' + esc(v) + '"' + ex + '></label>';
+      }).join('') + '<div class="rowbtn" style="padding:12px 0"><button class="btn o" id="bPCancel">やめる</button><button class="btn p" id="bPSave">この内容で保存</button></div>';
+      $('bPCancel').onclick = function () { openDetail(id); };
+      $('bPSave').onclick = function () {
+        var f = {};
+        Array.prototype.forEach.call($('profSec').querySelectorAll('[data-p]'), function (el) { f[el.dataset.p] = el.value; });
+        if (!String(f['氏名']).trim()) { toast('氏名を入れてください'); return; }
+        busy(true);
+        call('adminSave', [KEY, name, id, f], function () {
+          call('adminData', [KEY], function (d) { DATA = d; render(); busy(false); toast('登録内容を直しました'); openDetail(id); });
+        });
+      };
+    };
   }
 }
 
