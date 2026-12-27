@@ -324,7 +324,7 @@ document.querySelectorAll('.tab').forEach(function (t) {
 $('q').oninput = render;
 $('filtOff').onclick = function (e) { e.preventDefault(); FAXONLY = false; render(); };
 $('list').onclick = function (e) { var c = e.target.closest('.card'); if (c) openDetail(c.dataset.id); };
-$('back').onclick = function () { $('sheet').classList.remove('on'); };
+$('back').onclick = function () { $('sheet').classList.remove('on'); saveDraft(null); };
 
 function kv(o, keys) { return keys.filter(function (k) { return o[k]; }).map(function (k) { return '<div class="kv"><div class="k">' + esc(k) + '</div><div class="v">' + esc(o[k]) + '</div></div>'; }).join(''); }
 function field(name, o) {
@@ -583,6 +583,19 @@ function osmSearch(q) {
   });
 }
 // Googleの検索画面を別タブで開く（APIキーは使わない）。支店違いを減らすため、店名だけのときは「堺」を足す
+// 検索に出ている間に画面が閉じたり読み直されたりしても、続きから始められるように入力を端末に控える（30分だけ有効）
+function saveDraft(d) { if (d) d.t = Date.now(); store('amb_draft', d ? JSON.stringify(d) : ''); }
+function restoreDraft() {
+  var d = null; try { d = JSON.parse(store('amb_draft') || 'null'); } catch (e) {}
+  if (!d) return;
+  if (Date.now() - d.t > 30 * 60000) { saveDraft(null); return; }
+  loadShops(function () {
+    renderHome();
+    if ($('sheet').classList.contains('on')) return;
+    if (d.form) shopForm(d.form); else { shopSearch(); $('sCat').value = d.cat; $('sName').value = d.name; $('sUrl').value = d.url || ''; }
+    toast('続きから始められます');
+  });
+}
 function webSearch(name) {
   var q = /[\s　]/.test(name) ? name : name + ' 堺';
   window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
@@ -597,6 +610,7 @@ function shopSearch() {
     '<div class="sec"><h3>お店を探す</h3>' +
     '<label class="f"><span>業態</span>' + catSelect('飲食店') + '</label>' +
     '<label class="f"><span>店舗名</span><input id="sName" placeholder="例）かんさい 深井／kansai（一部だけでOK）"></label>' +
+    '<div class="note" style="padding:8px 0 0">検索画面からは、左上か右上の「完了」「×」「‹」で戻れます。見当たらないときは、アプリを閉じて開き直しても続きから始まります。</div>' +
     '<div class="btns" style="padding:10px 0 6px"><button class="btn p" id="bWeb">🔍 Googleで検索する</button><button class="btn o" id="bFind">お店を探す</button></div></div>' +
     '<div class="sec"><h3>見つけたお店のホームページを貼る</h3>' +
     '<label class="f"><span>ホームページのURL（コピーして、ここに貼り付け）</span><input id="sUrl" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://"></label>' +
@@ -643,6 +657,7 @@ function shopSearch() {
   $('sName').onkeydown = function (e) { if (e.key === 'Enter') { clearTimeout(timer); runSearch(false); } };
   $('bWeb').onclick = function () {
     var name = $('sName').value.trim(); if (!name) { toast('店舗名を入れてください'); return; }
+    saveDraft({ cat: $('sCat').value, name: name, url: $('sUrl').value });
     webSearch(name);
   };
   function fromUrl() {
@@ -651,7 +666,7 @@ function shopSearch() {
     clearTimeout(timer); seq++; $('sUrl').value = u; busy(true);
     var name = $('sName').value.trim(), cat = $('sCat').value;
     call('adminFetchSite', [KEY, u], function (r) {
-      busy(false); r = r || {};
+      busy(false); r = r || {}; saveDraft(null);
       shopForm({ cat: cat, name: name || r.title || '', url: u, text: r.text || '', img: r.img || '', tel: r.tel || '', show: false });
       toast(r.title || r.text || r.img || r.tel ? '読み込みました。住所と内容を確かめてください' : '読み込める情報がありませんでした。手で入力してください', 5000);
     });
@@ -695,8 +710,16 @@ function shopForm(s) {
     '<div class="btns"><button class="btn p" id="bShopSave">保存する</button></div>');
   function prev() { var u = $('fImg').value; $('fPrev').src = u; $('fPrev').style.display = u ? 'block' : 'none'; $('fPh').style.display = u ? 'none' : 'flex'; }
   prev();
+  function collect() {
+    return { id: s.id || '', placeId: s.placeId || '', map: s.map || '', show: $('fShow').checked, cat: $('sCat').value, name: $('fName').value, url: $('fUrl').value.trim(),
+      img: $('fImg').value, video: $('fVideo').value.trim(), text: $('fText').value, perk: $('fPerk').value, area: $('fArea').value, tel: $('fTel').value,
+      email: $('fMail').value.trim(), order: $('fOrder').value.trim(), memo: $('fMemo').value,
+      rsvUrl: $('fRsvUrl').value.trim(), line: $('fLine').value.trim(), insta: $('fInsta').value.trim(),
+      ways: Array.prototype.filter.call(document.querySelectorAll('.fWay'), function (c) { return c.checked; }).map(function (c) { return c.value; }).join(',') };
+  }
   $('bGoo').onclick = function () {
     var n = $('fName').value.trim(); if (!n) { toast('店舗名を入れてください'); return; }
+    saveDraft({ form: collect() });
     webSearch(n);
   };
   $('bSite').onclick = function () {
@@ -732,21 +755,17 @@ function shopForm(s) {
   };
   if ($('bShopPosts')) $('bShopPosts').onclick = function () { openPosts('', s.id); };
   $('bShopSave').onclick = function () {
-    var f = { id: s.id || '', placeId: s.placeId || '', map: s.map || '', show: $('fShow').checked, cat: $('sCat').value, name: $('fName').value, url: $('fUrl').value.trim(),
-      img: $('fImg').value, video: $('fVideo').value.trim(), text: $('fText').value, perk: $('fPerk').value, area: $('fArea').value, tel: $('fTel').value,
-      email: $('fMail').value.trim(), order: $('fOrder').value.trim(), memo: $('fMemo').value,
-      rsvUrl: $('fRsvUrl').value.trim(), line: $('fLine').value.trim(), insta: $('fInsta').value.trim(),
-      ways: Array.prototype.filter.call(document.querySelectorAll('.fWay'), function (c) { return c.checked; }).map(function (c) { return c.value; }).join(',') };
+    var f = collect();
     // 新しいお店で住所があれば、地図ボタンを付ける
     if (isNew && !f.placeId && !f.map && f.name.trim() && f.area.trim()) f.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.name.trim() + ' ' + f.area.trim());
     busy(true);
-    call('adminSavePartner', [KEY, f], function () { busy(false); toast('保存しました'); $('sheet').classList.remove('on'); loadShops(); });
+    call('adminSavePartner', [KEY, f], function () { busy(false); saveDraft(null); toast('保存しました'); $('sheet').classList.remove('on'); loadShops(); });
   };
 }
 homeMode(true); // 最初はホームだけを出す（検索欄・一覧は隠す）
 KEY = store('amb_tok');
 if (KEY) {
-  $('login').style.display = 'none'; load();
+  $('login').style.display = 'none'; load(); restoreDraft();
   google.script.run.withSuccessHandler(function (r) { showWho(r.name); }).withFailureHandler(function () {}).adminWho(KEY);
 }
 </script>
