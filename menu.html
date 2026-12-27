@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>知人に結婚式を紹介｜アンジェリカ ノートルダム</title>
+<link rel="stylesheet" href="style.css?v=e">
+<style>
+  .panel { display:none; }
+  .panel.on { display:block; }
+  .hello { text-align:center; margin:8px 0 18px; }
+  .hello b { font-size:20px; font-weight:600; }
+  .steps { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:14px; margin:0 0 8px; }
+  .steps ol { margin:0; padding-left:20px; }
+  .steps li { margin:4px 0; }
+  .btn2 { display:block; width:100%; margin-top:12px; padding:15px; border-radius:999px; text-align:center; text-decoration:none;
+    font-size:16px; letter-spacing:.06em; border:1px solid var(--ink); color:var(--ink); background:#fff; }
+  .btn2.line { background:#06C755; border-color:#06C755; color:#fff; font-weight:600; }
+  .btn2.main { background:var(--ink); color:#fff; }
+  .small { font-size:12px; color:var(--sub); text-align:center; margin-top:14px; }
+  .small a { color:var(--sub); }
+  .code { text-align:center; font-size:13px; color:var(--sub); margin-top:6px; }
+  .code b { font-size:16px; color:var(--ink); letter-spacing:.1em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">ANGELICA NOTRE DAME</div>
+  <h1>知人に結婚式を紹介</h1>
+
+  <!-- 1. 入力 -->
+  <div class="panel on" id="pIn">
+    <p class="lead">アンバサダーにご登録の卒花さまは、<br>ここから大切なご友人へ結婚式をご紹介いただけます。</p>
+    <form id="f" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+      <label class="req">お名前（フルネーム）</label><input type="text" name="name" autocomplete="name" placeholder="例）山田 花子">
+      <label class="req">携帯番号の下4桁</label><input type="tel" name="last4" inputmode="numeric" maxlength="4" placeholder="例）5678">
+      <div class="note">アンバサダー登録のときの携帯番号です。</div>
+      <div class="error" id="err"></div>
+      <button type="submit" id="btn">次へ</button>
+    </form>
+  </div>
+
+  <!-- 2. 登録あり -->
+  <div class="panel" id="pOk">
+    <div class="hello"><b id="who"></b><br>いつもありがとうございます。</div>
+    <div class="steps">
+      <ol>
+        <li>下の緑のボタンから、ご友人にLINEで紹介カードを送ります</li>
+        <li>ご友人が初めてご見学のとき、そのカードをスタッフに見せると<b>特典</b>が受けられます</li>
+        <li>ご成約されたら「ご紹介を報告する」から教えてください</li>
+      </ol>
+    </div>
+    <a class="btn2 line" id="share" href="#">LINEで紹介カードを送る</a>
+    <a class="btn2" id="preview" href="#">紹介カードを見てみる</a>
+    <a class="btn2 main" href="shokai">ご紹介を報告する</a>
+    <div class="code">あなたの紹介コード：<b id="code"></b></div>
+    <p class="small"><a href="#" id="other">別の方のお名前で入る</a></p>
+  </div>
+
+  <!-- 3. 登録なし -->
+  <div class="panel" id="pNo">
+    <p class="lead">ご登録が見つかりませんでした。</p>
+    <div class="steps">アンジェリカ ノートルダムで挙式された卒花さまは、アンバサダーにご登録いただくと、ご友人に結婚式をご紹介いただけます（2分ほどで終わります）。</div>
+    <a class="btn2 main" href="./">アンバサダーに登録する</a>
+    <a class="btn2" href="#" id="retry">入力し直す</a>
+    <p class="small">ご見学・ブライダルフェアのご予約は<a href="https://space.fivestar-wedding.com/nd-sakai/">公式ホームページ</a>から</p>
+  </div>
+</div>
+<script src="config.js?v=20261227"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var base = location.href.replace(/[^\/]*([?#].*)?$/, '');
+  function show(id) { ['pIn', 'pOk', 'pNo'].forEach(function (p) { $(p).classList.toggle('on', p === id); }); window.scrollTo(0, 0); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { return ''; } }
+  function nfkc(x) { return x.normalize ? x.normalize('NFKC') : x; }
+
+  function ready(name, code) {
+    var invite = base + 'invite?c=' + encodeURIComponent(code) + '&n=' + encodeURIComponent(name);
+    var text = name + 'です💐\n私が結婚式を挙げたアンジェリカ ノートルダム（堺）、本当に良かったのでご紹介します！\n\n' +
+      'この紹介カードからご見学すると、公式HPのベストレート特典から、さらに20万円OFFになります✨\n' +
+      '初めてのご見学のときに、このカードをスタッフに見せてね👇\n' + invite;
+    $('who').textContent = name + '様';
+    $('code').textContent = code;
+    $('share').href = 'https://line.me/R/share?text=' + encodeURIComponent(text);
+    $('preview').href = invite;
+    show('pOk');
+  }
+
+  var saved = store('amb_me');
+  if (saved) { try { var s = JSON.parse(saved); if (s.name && s.code) ready(s.name, s.code); } catch (e) {} }
+
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var F = $('f').elements; var name = F.namedItem('name').value.trim(), last4 = nfkc(F.namedItem('last4').value).replace(/[^0-9]/g, '');
+    var err = $('err'), btn = $('btn');
+    if (!name || last4.length !== 4) { err.textContent = 'お名前と、携帯番号の下4桁を入れてください。'; err.style.display = 'block'; return; }
+    err.style.display = 'none'; btn.disabled = true; btn.textContent = '確認しています…';
+    fetch(window.API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'lookup', data: { name: name, last4: last4, website: F.namedItem('website').value } })
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      btn.disabled = false; btn.textContent = '次へ';
+      if (!res.ok) throw new Error(res.error);
+      if (res.found) { store('amb_me', JSON.stringify({ name: res.name, code: res.code })); ready(res.name, res.code); }
+      else show('pNo');
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '次へ';
+      err.textContent = 'うまく確認できませんでした。時間をおいてもう一度お試しください。'; err.style.display = 'block';
+    });
+  });
+  $('retry').onclick = function (e) { e.preventDefault(); show('pIn'); };
+  $('other').onclick = function (e) { e.preventDefault(); store('amb_me', ''); $('f').reset(); show('pIn'); };
+})();
+</script>
+</body>
+</html>
