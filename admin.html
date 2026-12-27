@@ -250,7 +250,9 @@ function renderHome() {
   $('addShop').style.display = 'none';
   if (!SHOPS) loadShops(function () { renderHome(); });
   if (!DATA) return;
-  var todo = DATA.ref.filter(function (o) { return o['施行日'] && !o['申請書送信日'] && o['ステータス'] !== 'キャンセル'; });
+  // 手数料申請がまだ：ステータスが「施行済」か施行日が入っていて、申請書をまだ送っていない（申請済・振込済・キャンセルは除く）
+  var todo = DATA.ref.filter(function (o) { var s = o['ステータス'];
+    return (s === '施行済' || o['施行日']) && !o['申請書送信日'] && ['キャンセル', '申請済', '振込済'].indexOf(s) < 0; });
   var noStat = DATA.ref.filter(function (o) { return !o['ステータス']; });
   var noNo = DATA.reg.filter(function (o) { return !o['登録番号']; });
   var noFax = DATA.ref.filter(function (o) { return !o['情報カードFAX日'] && o['ステータス'] !== 'キャンセル'; });
