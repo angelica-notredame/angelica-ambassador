@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>知人に結婚式を紹介｜アンジェリカ ノートルダム</title>
 <link rel="stylesheet" href="style.css?v=e">
-<link rel="stylesheet" href="rank.css?v=1">
+<link rel="stylesheet" href="rank.css?v=2">
 <style>
   .panel { display:none; }
   .panel.on { display:block; }
@@ -57,6 +57,14 @@
   <!-- 2. 登録あり -->
   <div class="panel" id="pOk">
     <div id="rank"></div>
+    <!-- 公認の方だけに出す -->
+    <div class="sns" id="sns" style="display:none">
+      <h2>SNSで「公認アンバサダー」と<br>名乗っていただけます</h2>
+      <p>Instagramのプロフィールや投稿などで、ぜひご自由にお使いください。</p>
+      <div class="cp"><div><small>プロフィールに</small><span>アンジェリカ ノートルダム公認アンバサダー</span></div><button type="button">コピー</button></div>
+      <div class="cp"><div><small>投稿に付けるハッシュタグ</small><span>#アンジェリカノートルダム公認アンバサダー</span></div><button type="button">コピー</button></div>
+      <p class="nt">当館について投稿されるときは、このハッシュタグを付けてください。ほかの方が写っている写真は、ご本人の了承を得てからお願いします。</p>
+    </div>
     <div class="steps">
       <ol>
         <li>下の緑のボタンから、ご友人にLINEで紹介カードを送ります</li>
@@ -90,6 +98,7 @@
   function nfkc(x) { return x.normalize ? x.normalize('NFKC') : x; }
 
   function showRank(name, official) {
+    $('sns').style.display = official ? 'block' : 'none';
     $('rank').innerHTML = rankHtml(name, official, official ? 'ご紹介いただき、誠にありがとうございます。' : 'ご紹介から1組ご成約で、公認アンバサダーになります');
   }
   function ready(name, code, official) {
@@ -158,6 +167,17 @@
       btn.disabled = false; btn.textContent = '次へ';
       err.textContent = 'うまく確認できませんでした。時間をおいてもう一度お試しください。'; err.style.display = 'block';
     });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.sns .cp button'), function (b) {
+    b.onclick = function () {
+      var el = b.parentNode.querySelector('span'), t = el.textContent;
+      function done() { b.textContent = 'コピーしました'; setTimeout(function () { b.textContent = 'コピー'; }, 2000); }
+      function old() { // クリップボードが使えないブラウザ用。だめなら文字を選択した状態にする
+        var g = getSelection(), rg = document.createRange(); rg.selectNodeContents(el); g.removeAllRanges(); g.addRange(rg);
+        try { if (document.execCommand('copy')) { g.removeAllRanges(); done(); } } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
+    };
   });
   $('retry').onclick = function (e) { e.preventDefault(); $('f').elements.namedItem('last4').value = ''; step(2); show('pIn'); };
   $('other').onclick = function (e) { e.preventDefault(); store('amb_me', ''); $('f1').reset(); $('f').reset(); step(1); show('pIn'); };
