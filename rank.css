@@ -13,13 +13,23 @@
 @supports ((-webkit-background-clip:text) or (background-clip:text)) {
   .rank.off .rt { background:linear-gradient(180deg,#fff4c9 0,#f0cb6e 45%,#c8912f 60%,#ffe9a8 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 }
-.rank.off .orn { display:flex; align-items:center; gap:10px; width:70%; margin:0 auto 8px; color:#d9b45f; font-size:10px; }
+.rank.off .orn { display:flex; align-items:center; gap:10px; width:70%; margin:0 auto 8px; color:#e2c37c; font-size:11px; letter-spacing:.22em; }
 .rank.off .orn::before, .rank.off .orn::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,#d9b45f); }
 .rank.off .orn::after { transform:scaleX(-1); }
 .rank.off .rn { font-size:21px; font-weight:600; letter-spacing:.06em; }
 .rank.off .rs { font-size:13px; color:#e9d9b4; margin-top:8px; line-height:1.7; }
 @keyframes rkshine { 0%,55% { left:-70%; } 85%,100% { left:130%; } }
 @media (prefers-reduced-motion: reduce) { .rank.off::after { animation:none; display:none; } }
+/* 銀（紹介した方） */
+.rank.silver { color:#f3f6fa; background:radial-gradient(120% 90% at 50% 0,#4a5563 0,#27303b 55%,#171d25 100%); box-shadow:0 12px 30px rgba(35,45,60,.32); }
+.rank.silver::before { border-color:#c3ccd6; box-shadow:inset 0 0 0 3px rgba(200,210,222,.14); }
+.rank.silver::after { background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent); }
+.rank.silver .crown { filter:drop-shadow(0 4px 10px rgba(205,218,232,.4)); }
+.rank.silver .en, .rank.silver .orn { color:#d3dbe4; }
+.rank.silver .rt { color:#e6ebf1; }
+@supports ((-webkit-background-clip:text) or (background-clip:text)) { .rank.silver .rt { background-image:linear-gradient(180deg,#ffffff 0,#cdd6df 45%,#93a0ae 60%,#f4f7fa 100%); } }
+.rank.silver .orn::before, .rank.silver .orn::after { background:linear-gradient(90deg,transparent,#c3ccd6); }
+.rank.silver .rs { color:#d5dce4; }
 /* 公認の方へのSNS案内 */
 .sns { background:#fffdf6; border:1px solid #dcc27f; border-radius:14px; padding:18px 16px 16px; margin:0 0 18px; }
 .sns h2 { font-size:17px; line-height:1.6; text-align:center; margin:0 0 8px; color:#6d4f14; }
