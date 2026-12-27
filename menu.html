@@ -57,12 +57,12 @@
   <!-- 2. 登録あり -->
   <div class="panel" id="pOk">
     <div id="rank"></div>
-    <!-- 公認の方だけに出す -->
+    <!-- 銀・金の方に出す。銀は「アンバサダー」、金は「公認アンバサダー」 -->
     <div class="sns" id="sns" style="display:none">
-      <h2>SNSで「公認アンバサダー」と<br>名乗っていただけます</h2>
+      <h2>SNSで「<span class="tl">公認アンバサダー</span>」と<br>名乗っていただけます</h2>
       <p>Instagramのプロフィールや投稿などで、ぜひご自由にお使いください。</p>
-      <div class="cp"><div><small>プロフィールに</small><span>アンジェリカ ノートルダム公認アンバサダー</span></div><button type="button">コピー</button></div>
-      <div class="cp"><div><small>投稿に付けるハッシュタグ</small><span>#アンジェリカノートルダム公認アンバサダー</span></div><button type="button">コピー</button></div>
+      <div class="cp"><div><small>プロフィールに</small><span id="tProf"></span></div><button type="button">コピー</button></div>
+      <div class="cp"><div><small>投稿に付けるハッシュタグ</small><span id="tTag"></span></div><button type="button">コピー</button></div>
       <p class="nt">当館について投稿されるときは、このハッシュタグを付けてください。ほかの方が写っている写真は、ご本人の了承を得てからお願いします。</p>
     </div>
     <div class="steps">
@@ -88,7 +88,7 @@
   </div>
 </div>
 <script src="config.js?v=20261227"></script>
-<script src="rank.js?v=3"></script>
+<script src="rank.js?v=4"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -99,8 +99,12 @@
 
   function showRank(name, level) {
     $('sns').style.display = level ? 'block' : 'none';
+    var title = level === 'gold' ? '公認アンバサダー' : 'アンバサダー';
+    document.querySelector('#sns .tl').textContent = title;
+    $('tProf').textContent = 'アンジェリカ ノートルダム' + (level === 'gold' ? '' : ' ') + title;
+    $('tTag').textContent = '#アンジェリカノートルダム' + title;
     $('rank').innerHTML = rankHtml(name, level, level === 'gold' ? 'ご紹介いただき、誠にありがとうございます。'
-      : level ? 'ご紹介ありがとうございます。<br>ご成約になると、金の冠に変わります。' : 'ご友人をご紹介いただくと、公認アンバサダーになります');
+      : level ? 'ご紹介ありがとうございます。<br>ご成約になると、公認アンバサダーになります。' : 'ご友人をご紹介いただくと、銀の冠がつきます');
   }
   function ready(name, code, level) {
     var invite = base + 'invite?c=' + encodeURIComponent(code) + '&n=' + encodeURIComponent(name);

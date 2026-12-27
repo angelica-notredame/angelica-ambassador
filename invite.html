@@ -61,14 +61,14 @@
   <div class="bad" id="bad">このカードは正しく開けませんでした。<br>紹介してくださった方に、もう一度送ってもらってください。</div>
 </div>
 <script src="config.js?v=20261227"></script>
-<script src="rank.js?v=3"></script>
+<script src="rank.js?v=4"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
   var code = (q.get('c') || '').trim(), name = (q.get('n') || '').trim();
   if (!/^ND\d{5}$/.test(code) || !name) { document.getElementById('ok').style.display = 'none'; document.getElementById('bad').style.display = 'block'; return; }
   document.getElementById('from').textContent = name;
-  // 公認アンバサダーからの紹介なら、冠つきの称号（金・銀）に差し替える（サーバーで名前とコードを照合）
+  // 紹介の実績がある方なら、冠つきの称号（金・銀）に差し替える（サーバーで名前とコードを照合）
   fetchRank(name, code, function (o) {
     if (!o) return;
     document.getElementById('rank').innerHTML = rankHtml(name, o, 'からのご紹介です');

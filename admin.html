@@ -237,11 +237,11 @@ function doLogin() {
 }
 $('lBtn').onclick = doLogin;
 $('lNo').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
-// 公認アンバサダー：紐付いた紹介が1組でも成約していれば金、紹介だけなら銀（サーバーの rankLevels_ と同じ条件）
+// 公認アンバサダー：紐付いた紹介が1組でも成約していれば公認（金）、紹介だけなら銀の冠（サーバーの rankLevels_ と同じ条件）
 function rankPill(id) {
   var rs = DATA.ref.filter(function (o) { return o['紐付け登録ID'] === id && o['ステータス'] !== 'キャンセル'; });
   if (!rs.length) return '';
-  return rs.some(isDone) ? '<span class="pill kn">👑 公認 金</span>' : '<span class="pill gn">👑 公認 銀</span>';
+  return rs.some(isDone) ? '<span class="pill kn">👑 公認</span>' : '<span class="pill gn">👑 銀</span>';
 }
 function isDone(o) { return ['成約', '施行済', '申請済', '振込済'].indexOf(o['ステータス']) >= 0; }
 function renderQr() {

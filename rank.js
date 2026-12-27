@@ -1,4 +1,4 @@
-// アンバサダーの称号。level は 'gold'（紹介が成約）／'silver'（紹介した）／''（まだ）。サーバーが紹介の記録から判定する
+// アンバサダーの称号。level は 'gold'（紹介が成約＝公認アンバサダー・金の冠）／'silver'（紹介した＝アンバサダー・銀の冠）／''（登録だけ）。サーバーが紹介の記録から判定する
 (function () {
   function crown(lv) {
     var S = lv === 'silver', st = S ? '#5f6b78' : '#8d5f17';
@@ -14,7 +14,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   window.rankHtml = function (name, level, note) {
     return level
-      ? '<div class="rank off ' + (level === 'gold' ? 'gold' : 'silver') + '">' + crown(level) + '<div class="en">OFFICIAL AMBASSADOR</div><div class="rt">公認アンバサダー</div><div class="orn">' + (level === 'gold' ? 'GOLD' : 'SILVER') + '</div><div class="rn">' + esc(name) + ' 様</div>' + (note ? '<div class="rs">' + note + '</div>' : '') + '</div>'
+      ? '<div class="rank off ' + (level === 'gold' ? 'gold' : 'silver') + '">' + crown(level) + '<div class="en">' + (level === 'gold' ? 'OFFICIAL AMBASSADOR' : 'AMBASSADOR') + '</div><div class="rt">' + (level === 'gold' ? '公認アンバサダー' : 'アンバサダー') + '</div><div class="orn">' + (level === 'gold' ? 'GOLD' : 'SILVER') + '</div><div class="rn">' + esc(name) + ' 様</div>' + (note ? '<div class="rs">' + note + '</div>' : '') + '</div>'
       : '<div class="rank std"><div class="rt">アンバサダー</div><div class="rn">' + esc(name) + ' 様</div>' + (note ? '<div class="rs">' + note + '</div>' : '') + '</div>';
   };
   // cb(level)。通信できないときは呼ばない（今の表示のまま）
