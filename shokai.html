@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ご紹介の入力｜アンジェリカ ノートルダム</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">AI WING CLUB</div>
+
+
+  <h1>ご紹介の入力</h1>
+  <p class="lead">結婚式をご紹介いただき、ありがとうございます。<br>ご紹介のおふたりと、紹介料のお振込先を入力してください。</p>
+  <form id="f" novalidate>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+    <fieldset>
+      <legend>あなた（紹介者）</legend>
+      <label class="req">お名前</label><input type="text" name="refName" autocomplete="name">
+      <label class="req">携帯電話</label><input type="tel" name="refTel" autocomplete="tel">
+      <div class="note">アンバサダー登録のときと同じ番号を入れてください。</div>
+      <label>登録番号（わかれば）</label><input type="text" name="refNo">
+    </fieldset>
+    <fieldset>
+      <legend>ご紹介の新郎さま</legend>
+      <div class="row">
+        <div><label class="req">お名前</label><input type="text" name="gName"></div>
+        <div><label class="req">ふりがな</label><input type="text" name="gKana"></div>
+      </div>
+      <label>ご住所</label><input type="text" name="gAddr">
+      <label>電話番号</label><input type="tel" name="gTel">
+    </fieldset>
+    <fieldset>
+      <legend>ご紹介の新婦さま</legend>
+      <div class="row">
+        <div><label class="req">お名前</label><input type="text" name="bName"></div>
+        <div><label class="req">ふりがな</label><input type="text" name="bKana"></div>
+      </div>
+      <label>ご住所</label><input type="text" name="bAddr">
+      <label>電話番号</label><input type="tel" name="bTel">
+    </fieldset>
+    <fieldset>
+      <legend>挙式のご予定</legend>
+      <label>挙式予定</label><input type="text" name="plan" placeholder="例）2027年10月頃／未定">
+      <label>いまの状況</label><textarea name="note" placeholder="例）式場を探し始めたところ。大聖堂に興味あり"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>紹介料のお振込先</legend>
+      <div class="choices">
+        <label><input type="radio" name="bankMode" value="new" checked> 口座を入力する</label>
+        <label><input type="radio" name="bankMode" value="same"> 前回のご紹介と同じ口座</label>
+      </div>
+      <div id="bankFields">
+        <div class="row">
+          <div><label class="req">金融機関名</label><input type="text" name="bank" placeholder="例）〇〇銀行"></div>
+          <div><label class="req">支店名</label><input type="text" name="branch"></div>
+        </div>
+        <label class="req">口座の種類</label>
+        <div class="choices">
+          <label><input type="radio" name="acctType" value="普通"> 普通</label>
+          <label><input type="radio" name="acctType" value="当座"> 当座</label>
+        </div>
+        <label class="req">口座番号</label><input type="tel" name="acctNo" inputmode="numeric">
+        <label class="req">口座名義（カタカナ）</label><input type="text" name="acctKana">
+      </div>
+      <div class="note">紹介料は、ご紹介のおふたりが挙式披露宴をされた月の翌々月初めまでにお振込みします。</div>
+    </fieldset>
+    <fieldset>
+      <label class="agree"><input type="checkbox" name="agree" value="1"> ご紹介のおふたりから、式場に連絡先を伝えることの了承を得ています</label>
+    </fieldset>
+    <div class="error" id="err"></div>
+    <button type="submit" id="btn">送信する</button>
+  </form>
+
+
+  <div class="done" id="done">
+    <h2>ありがとうございました</h2>
+    <p>受け付けました。<br>担当スタッフからご連絡することがあります。</p>
+  </div>
+</div>
+
+<script>window.MODE="ref";</script>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>アンバサダー登録｜アンジェリカ ノートルダム</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">AI WING CLUB</div>
+
+
+  <h1>アンバサダー登録</h1>
+  <p class="lead">アンジェリカ ノートルダムで挙式されたおふたりへ。<br>ご登録で「アンバサダー」としてお迎えします。</p>
+  <form id="f" novalidate>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+    <fieldset>
+      <legend>ご本人さま</legend>
+      <label class="req">お名前</label><input type="text" name="name" autocomplete="name" placeholder="例）山田 花子">
+      <label class="req">フリガナ</label><input type="text" name="kana" placeholder="例）ヤマダ ハナコ">
+      <label class="req">性別</label>
+      <div class="choices">
+        <label><input type="radio" name="gender" value="女"> 女性</label>
+        <label><input type="radio" name="gender" value="男"> 男性</label>
+      </div>
+      <label class="req">生年月日</label><input type="date" name="birth">
+    </fieldset>
+    <fieldset>
+      <legend>ご連絡先</legend>
+      <label class="req">郵便番号</label><input type="tel" name="zip" autocomplete="postal-code" placeholder="例）599-8236">
+      <label class="req">ご住所</label><input type="text" name="address" autocomplete="street-address" placeholder="都道府県から">
+      <label class="req">携帯電話</label><input type="tel" name="mobile" autocomplete="tel" placeholder="例）090-1234-5678">
+      <div class="note">ご紹介のときに、この番号でご本人を確認します。</div>
+      <label>電話番号（固定）</label><input type="tel" name="tel">
+      <label class="req">メールアドレス</label><input type="email" name="email" autocomplete="email">
+    </fieldset>
+    <fieldset>
+      <legend>お勤め先・挙式日</legend>
+      <label>ご職業（会社名）</label><input type="text" name="job">
+      <label>所属</label><input type="text" name="dept">
+      <label>挙式日</label><input type="date" name="wedding">
+    </fieldset>
+    <fieldset>
+      <legend>個人情報の取り扱いについて</legend>
+      <div class="privacy">お預かりした個人情報は、AI WING CLUBでは当社式場の情報提供以外では利用いたしません。また、利用目的に照らして不要となった個人情報は、速やかに且つ適正に削除・廃棄いたします。</div>
+      <label class="agree"><input type="checkbox" name="agree" value="1"> 内容に同意し、AI WING CLUB会員としてモニター登録されることを承諾します</label>
+    </fieldset>
+    <div class="error" id="err"></div>
+    <button type="submit" id="btn">登録する</button>
+  </form>
+
+
+
+  <div class="done" id="done">
+    <h2>ありがとうございました</h2>
+    <p>受け付けました。<br>担当スタッフからご連絡することがあります。</p>
+  </div>
+</div>
+
+<script>window.MODE="reg";</script>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
