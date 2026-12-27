@@ -92,6 +92,9 @@
   .todo { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; font-size:14px; }
   .todo b { color:#C0392B; font-size:16px; }
   .todo.ok { color:var(--sub); }
+  .pill.fax.ok { background:#E2EFDA; } .pill.fax.ng { background:#F4CCCC; }
+  .faxst { margin:12px 12px 0; padding:12px 14px; border-radius:12px; font-size:14px; font-weight:600; }
+  .faxst.ok { background:#E2EFDA; color:#2d5a1e; } .faxst.ng { background:#FDECEC; color:#a33; }
   .who { position:absolute; right:16px; top:15px; font-size:12px; opacity:.85; }
   .who button { background:none; border:1px solid rgba(255,255,255,.5); color:#fff; border-radius:999px; font-size:11px; padding:2px 8px; margin-left:6px; }
 </style>
@@ -228,6 +231,7 @@ function renderHome() {
   var todo = DATA.ref.filter(function (o) { return o['施行日'] && !o['申請書送信日'] && o['ステータス'] !== 'キャンセル'; });
   var noStat = DATA.ref.filter(function (o) { return !o['ステータス']; });
   var noNo = DATA.reg.filter(function (o) { return !o['登録番号']; });
+  var noFax = DATA.ref.filter(function (o) { return !o['情報カードFAX日'] && o['ステータス'] !== 'キャンセル'; });
   $('nReg').textContent = DATA.reg.length;
   $('nRef').textContent = DATA.ref.length;
   $('nWon').textContent = DATA.ref.filter(isDone).length;
@@ -238,6 +242,7 @@ function renderHome() {
     $('nTap').textContent = SHOPS.shops.reduce(function (a, s) { return a + (s.taps || 0); }, 0);
   }
   var items = [
+    ['情報カードを本社にFAXしていない紹介', noFax.length, 'ref'],
     ['施行済みで手数料申請書がまだの紹介', todo.length, 'ref'],
     ['ステータス未設定の紹介', noStat.length, 'ref'],
     ['登録番号が未入力のアンバサダー', noNo.length, 'reg']
@@ -262,7 +267,8 @@ function render() {
     if (q && hay.indexOf(q) < 0) return;
     if (TAB === 'ref') {
       html += '<div class="card" data-id="' + esc(o['受付ID']) + '"><div class="t">' + esc(o['新郎氏名']) + '様・' + esc(o['新婦氏名']) + '様' +
-        (o['ステータス'] ? '<span class="pill ' + esc(o['ステータス']) + '">' + esc(o['ステータス']) + '</span>' : '<span class="pill">未設定</span>') + '</div>' +
+        (o['ステータス'] ? '<span class="pill ' + esc(o['ステータス']) + '">' + esc(o['ステータス']) + '</span>' : '<span class="pill">未設定</span>') +
+        (o['情報カードFAX日'] ? '<span class="pill fax ok">FAX済</span>' : (o['ステータス'] === 'キャンセル' ? '' : '<span class="pill fax ng">FAX未</span>')) + '</div>' +
         '<div class="s">紹介者：' + esc(o['紹介者氏名']) + '　受付：' + esc(o['受付日時']) + (o['施行日'] ? '　施行：' + esc(o['施行日']) : '') + '</div></div>';
     } else {
       html += '<div class="card" data-id="' + esc(o['受付ID']) + '"><div class="t">' + esc(o['氏名']) + '様' +
@@ -311,6 +317,11 @@ function openDetail(id) {
     h += '<div class="sec"><h3>記録</h3>' + kv(o, ['受付日時', '受付ID', '登録カード送信日']) + '</div>';
   }
   h += '<div class="sec"><h3>管理者が入れる項目</h3>' + DATA.edit[name].map(function (k) { return field(k, o); }).join('') + '</div>';
+  if (isRef) {
+    h += o['情報カードFAX日']
+      ? '<div class="faxst ok">✅ 情報カード：本社にFAX済み（' + esc(o['情報カードFAX日']) + '）</div>'
+      : '<div class="faxst ng">⚠️ 情報カード：まだ本社にFAXしていません</div><div class="btns" style="padding-bottom:0"><button class="btn g" id="bFax">FAXした（今日の日付で記録）</button></div>';
+  }
   h += '<div class="btns"><button class="btn p" id="bSave">保存する</button>';
   if (isRef) {
     h += '<button class="btn g" id="bApp">手数料申請書を送る</button>';
@@ -352,6 +363,12 @@ function openDetail(id) {
   if (isRef) {
     $('bApp').onclick = function () { send('app', '手数料申請書'); };
     $('bInfo').onclick = function () { send('info', '情報カード'); };
+    if ($('bFax')) $('bFax').onclick = function () {
+      var el = $('dBody').querySelector('[data-k="情報カードFAX日"]');
+      var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      if (el) el.value = today;
+      save(function () { toast('FAX済みにしました（' + today + '）'); openDetail(id); });
+    };
   } else {
     $('bReg').onclick = function () { send('reg', '登録カード'); };
   }
