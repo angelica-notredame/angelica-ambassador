@@ -582,15 +582,29 @@ function osmSearch(q) {
     return photon(pw, seen).then(function (pl) { return list.concat(pl.map(function (x) { x.match = false; return x; }).slice(0, 5)); });
   });
 }
+// Googleの検索画面を別タブで開く（APIキーは使わない）。支店違いを減らすため、店名だけのときは「堺」を足す
+function webSearch(name) {
+  var q = /[\s　]/.test(name) ? name : name + ' 堺';
+  window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+}
+// 共有文に混ざったURLだけを取り出す
+function cleanUrl(t) {
+  t = String(t || '').trim(); var m = t.match(/https?:\/\/[^\s　「」<>"]+/); if (m) return m[0];
+  return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t) ? 'https://' + t : '';
+}
 function shopSearch() {
   openSheet('提携店を追加',
     '<div class="sec"><h3>お店を探す</h3>' +
     '<label class="f"><span>業態</span>' + catSelect('飲食店') + '</label>' +
     '<label class="f"><span>店舗名</span><input id="sName" placeholder="例）かんさい 深井／kansai（一部だけでOK）"></label>' +
-    '<div class="btns" style="padding:10px 0 6px"><button class="btn p" id="bFind">お店を探す</button></div></div>' +
+    '<div class="btns" style="padding:10px 0 6px"><button class="btn p" id="bWeb">🔍 Googleで検索する</button><button class="btn o" id="bFind">お店を探す</button></div></div>' +
+    '<div class="sec"><h3>見つけたお店のホームページを貼る</h3>' +
+    '<label class="f"><span>ホームページのURL（コピーして、ここに貼り付け）</span><input id="sUrl" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://"></label>' +
+    '<div class="note" style="padding:8px 0 0">店名・紹介文・写真・電話番号を、読み取れる範囲で自動で入れます。</div>' +
+    '<div class="btns" style="padding:10px 0 6px"><button class="btn g" id="bUrl">読み込んで登録へ進む</button></div></div>' +
     '<div id="cands"></div>' +
     '<div class="btns"><button class="btn o" id="bManual">候補にないので手で入力する</button></div>');
-  $('bFind').textContent = SHOPS.searchBy === 'google' ? 'Googleで探す' : 'お店を探す';
+  $('bFind').textContent = SHOPS.searchBy === 'google' ? 'Googleマップの候補から選ぶ' : '地図の候補から選ぶ';
   var seq = 0, timer = null;
   function runSearch(auto) {
     var name = $('sName').value.trim();
@@ -627,6 +641,23 @@ function shopSearch() {
   // 打ちながら候補を出す（0.7秒止まったら探す）
   $('sName').oninput = function () { clearTimeout(timer); timer = setTimeout(function () { runSearch(true); }, 700); };
   $('sName').onkeydown = function (e) { if (e.key === 'Enter') { clearTimeout(timer); runSearch(false); } };
+  $('bWeb').onclick = function () {
+    var name = $('sName').value.trim(); if (!name) { toast('店舗名を入れてください'); return; }
+    webSearch(name);
+  };
+  function fromUrl() {
+    var u = cleanUrl($('sUrl').value); if (!u) { toast('ホームページのURL（https://〜）を貼り付けてください'); return; }
+    if (/^https?:\/\/(www\.)?google\.[a-z.]+\/(search|url)/.test(u)) { toast('これはGoogleの検索画面のURLです。お店のページを開いてから、そのURLをコピーしてください', 6000); return; }
+    clearTimeout(timer); seq++; $('sUrl').value = u; busy(true);
+    var name = $('sName').value.trim(), cat = $('sCat').value;
+    call('adminFetchSite', [KEY, u], function (r) {
+      busy(false); r = r || {};
+      shopForm({ cat: cat, name: name || r.title || '', url: u, text: r.text || '', img: r.img || '', tel: r.tel || '', show: false });
+      toast(r.title || r.text || r.img || r.tel ? '読み込みました。住所と内容を確かめてください' : '読み込める情報がありませんでした。手で入力してください', 5000);
+    });
+  }
+  $('bUrl').onclick = fromUrl;
+  $('sUrl').onkeydown = function (e) { if (e.key === 'Enter') fromUrl(); };
   $('bManual').onclick = function () { shopForm({ cat: $('sCat').value, name: $('sName').value.trim(), show: false }); };
 }
 function fld(label, id, v, extra) { return '<label class="f"><span>' + label + '</span><input id="' + id + '" value="' + esc(v || '') + '"' + (extra || '') + '></label>'; }
@@ -639,7 +670,7 @@ function shopForm(s) {
     fld('店舗名', 'fName', s.name) +
     (s.placeId ? '<div class="gtag">📍 Googleのお店とつながっています（お客様の画面に地図ボタンが付きます）</div>' : (s.map ? '<div class="gtag">📍 地図ボタンが付きます（店名と住所でGoogleマップを開きます）</div>' : '')) +
     fld('公式ホームページのURL', 'fUrl', s.url, ' inputmode="url" placeholder="https://"') +
-    '<div class="rowbtn"><button class="btn o" id="bSite">ホームページから読み込む</button></div>' +
+    '<div class="rowbtn"><button class="btn o" id="bSite">ホームページから読み込む</button><button class="btn o" id="bGoo">Googleで調べる</button></div>' +
     '<div class="f"><span class="fl">アイキャッチ画像（タップでカメラが開きます）</span>' +
     '<div class="shot" id="bShot"><img id="fPrev"><div class="ph" id="fPh">📷<br>タップして撮影</div></div><input type="hidden" id="fImg" value="' + esc(s.img || '') + '">' +
     '<div class="rowbtn" style="margin-top:8px"><button class="btn o" id="bPick">アルバムから選ぶ</button><button class="btn o" id="bNoImg">写真を外す</button></div>' +
@@ -664,6 +695,10 @@ function shopForm(s) {
     '<div class="btns"><button class="btn p" id="bShopSave">保存する</button></div>');
   function prev() { var u = $('fImg').value; $('fPrev').src = u; $('fPrev').style.display = u ? 'block' : 'none'; $('fPh').style.display = u ? 'none' : 'flex'; }
   prev();
+  $('bGoo').onclick = function () {
+    var n = $('fName').value.trim(); if (!n) { toast('店舗名を入れてください'); return; }
+    webSearch(n);
+  };
   $('bSite').onclick = function () {
     var u = $('fUrl').value.trim(); if (!u) { toast('ホームページのURLを入れてください'); return; }
     busy(true);
@@ -702,6 +737,8 @@ function shopForm(s) {
       email: $('fMail').value.trim(), order: $('fOrder').value.trim(), memo: $('fMemo').value,
       rsvUrl: $('fRsvUrl').value.trim(), line: $('fLine').value.trim(), insta: $('fInsta').value.trim(),
       ways: Array.prototype.filter.call(document.querySelectorAll('.fWay'), function (c) { return c.checked; }).map(function (c) { return c.value; }).join(',') };
+    // 新しいお店で住所があれば、地図ボタンを付ける
+    if (isNew && !f.placeId && !f.map && f.name.trim() && f.area.trim()) f.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.name.trim() + ' ' + f.area.trim());
     busy(true);
     call('adminSavePartner', [KEY, f], function () { busy(false); toast('保存しました'); $('sheet').classList.remove('on'); loadShops(); });
   };
