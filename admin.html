@@ -203,13 +203,14 @@ function spin(d) {
   clearTimeout(SPIN_T);
   if (PENDING) SPIN_T = setTimeout(function () { $('spin').classList.add('on'); }, 150); else $('spin').classList.remove('on');
 }
-function call(fn, args, ok) {
+function call(fn, args, ok, ng) {
   var quiet = fn === 'adminPlaceSearch';
   if (!quiet) spin(1);
   var r = google.script.run.withSuccessHandler(function (v) { if (!quiet) spin(-1); if (ok) ok(v); }).withFailureHandler(function (e) {
     if (!quiet) spin(-1);
     var m = String(e && e.message || e); busy(false);
     if (m.indexOf('LOGIN:') >= 0) { showLogin(); return; }
+    if (ng) { ng(m); return; }
     toast('エラー：' + m, 6000);
   });
   r[fn].apply(r, args);
@@ -688,10 +689,20 @@ function shopSearch() {
     if (/^https?:\/\/(www\.)?google\.[a-z.]+\/(search|url)/.test(u)) { toast('これはGoogleの検索画面のURLです。お店のページを開いてから、そのURLをコピーしてください', 6000); return; }
     clearTimeout(timer); seq++; $('sUrl').value = u; busy(true);
     var name = $('sName').value.trim(), cat = $('sCat').value;
+    $('cands').innerHTML = ''; // 店名から探した候補は消す（URLの読み込み結果と混同しないように）
+    function toForm(r, msg) {
+      saveDraft(null);
+      shopForm({ cat: cat, name: name || r.title || '', url: u, text: r.text || '', img: r.img || '', tel: r.tel || '', show: false }, msg);
+    }
     call('adminFetchSite', [KEY, u], function (r) {
-      busy(false); r = r || {}; saveDraft(null);
-      shopForm({ cat: cat, name: name || r.title || '', url: u, text: r.text || '', img: r.img || '', tel: r.tel || '', show: false });
-      toast(r.title || r.text || r.img || r.tel ? '読み込みました。住所と内容を確かめてください' : '読み込める情報がありませんでした。手で入力してください', 5000);
+      busy(false); r = r || {};
+      var got = [[r.text, '紹介文'], [r.img, '写真'], [r.tel, '電話番号']].filter(function (x) { return x[0]; }).map(function (x) { return x[1]; });
+      if (!name && r.title) got.unshift('店名');
+      toForm(r, got.length ? 'URLのページから、' + got.join('・') + 'を入れました。' + (name ? '店名は、入力した名前のままです。' : '') + '残りは手で入力してください。'
+        : 'URLのページに、読み取れる情報がありませんでした。店名とURLだけ入れてあります。残りは手で入力してください。');
+    }, function (m) {
+      toForm({}, /[（(]4\d\d[)）]/.test(m) ? 'このお店のサイトは、自動の読み込みを受け付けていません。店名とURLだけ入れてあります。残りは手で入力してください。'
+        : 'URLのページを開けませんでした。URLが正しいか確かめてください。店名とURLは入れてあります。');
     });
   }
   $('bUrl').onclick = fromUrl;
@@ -699,9 +710,10 @@ function shopSearch() {
   $('bManual').onclick = function () { shopForm({ cat: $('sCat').value, name: $('sName').value.trim(), show: false }); };
 }
 function fld(label, id, v, extra) { return '<label class="f"><span>' + label + '</span><input id="' + id + '" value="' + esc(v || '') + '"' + (extra || '') + '></label>'; }
-function shopForm(s) {
+function shopForm(s, msg) {
   var isNew = !s.id;
   openSheet(isNew ? '提携店の内容' : s.name,
+    (msg ? '<div class="sec" id="fMsg" style="background:#FFF8E6;border-color:#E5CF9A;padding:12px 14px;font-size:14px;line-height:1.7">' + esc(msg) + '</div>' : '') +
     '<div class="sec"><h3>お店の情報</h3>' +
     '<label class="chk"><input type="checkbox" id="fShow"' + (s.show ? ' checked' : '') + '> お客様の画面に掲載する</label>' +
     '<label class="f"><span>業態</span>' + catSelect(s.cat || 'その他') + '</label>' +
