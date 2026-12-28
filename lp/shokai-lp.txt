@@ -86,9 +86,9 @@ x-t[id^="ttr"],.l-header__buttons{display:none!important}
 <div class="ndi__sec">
 <h3>見学の日にできること</h3>
 <div class="ndi__day">
-<div class="ndi__pic"><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/img_cuisine_main.webp" alt="アンジェリカ ノートルダムの婚礼料理"></div>
+<div class="ndi__pic"><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/uploads/2026/08/cuisine_01_main.webp" alt="お皿に盛りつけた牛肉のメイン料理"></div>
 <ul>
-<li><b><i>無料</i>試食つき</b>ゲストにお出しする牛フィレ肉のお料理を、おふたりで味わっていただけます。</li>
+<li><b><i>無料</i>試食つき</b>ゲストにお出しする牛フィレ肉のお料理を、おふたりで味わっていただけます。（写真はイメージです）</li>
 <li><b>相談会</b>日取りや人数、演出のことまで、まだ決まっていなくてもご相談いただけます。</li>
 <li><b>お見積り作成</b>ご希望をうかがって、おふたりのお見積りをお作りします。</li>
 </ul>
