@@ -342,7 +342,7 @@
     });
   }
 
-  api('partners').then(function (res) { if (res.ok) { shops = res.shops || []; if (res.cats) CATS = res.cats; } loaded = true; route(); })
+  api('partners').then(function (res) { if (res.ok) { shops = (res.shops || []).slice().sort(function (a, b) { return ((Number(a.order) || 999) - (Number(b.order) || 999)) || (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)); }); if (res.cats) CATS = res.cats; } loaded = true; route(); })
     .catch(function () { loaded = true; route(); });
   route();
 })();

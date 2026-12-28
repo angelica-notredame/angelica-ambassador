@@ -508,7 +508,7 @@ function renderShops() {
   $('addShop').style.display = 'block';
   if (!SHOPS) { $('list').innerHTML = '<div class="empty">読み込み中…</div>'; loadShops(); return; }
   var q = $('q').value.trim();
-  var rows = SHOPS.shops.slice().sort(function (a, b) { return (SHOPS.cats.indexOf(a.cat) - SHOPS.cats.indexOf(b.cat)) || ((Number(a.order) || 999) - (Number(b.order) || 999)); });
+  var rows = SHOPS.shops.slice().sort(function (a, b) { return ((Number(a.order) || 999) - (Number(b.order) || 999)) || (SHOPS.cats.indexOf(a.cat) - SHOPS.cats.indexOf(b.cat)); });
   var html = rows.filter(function (s) { return !q || (s.name + s.cat + s.area).indexOf(q) >= 0; }).map(function (s) {
     return '<div class="card shopc" data-sid="' + esc(s.id) + '">' + (s.img ? '<img src="' + esc(s.img) + '">' : '<div class="noimg"></div>') +
       '<div><div class="t">' + esc(s.name) + (s.show ? '<span class="pill 振込済">掲載中</span>' : '<span class="pill">非掲載</span>') + '</div>' +
