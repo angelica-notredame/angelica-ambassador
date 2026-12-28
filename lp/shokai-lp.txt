@@ -41,6 +41,7 @@ x-t[id^="ttr"],.l-header__buttons{display:none!important}
 .ndi__form{background:var(--ivory);padding:28px 24px 30px;margin:0}
 .ndi__form fieldset{border:0;margin:0;padding:0;min-width:0}
 .ndi__form .f{margin:0 0 20px}
+.ndi__form .hd{font-size:17px;font-weight:600;margin:30px 0 14px}
 .ndi__form .l{display:block;font-size:14px;font-weight:600;margin:0 0 7px}
 .ndi__form .l i{font-style:normal;font-size:11px;font-weight:400;color:#fff;background:#b04a6c;padding:2px 7px;margin-left:8px}
 .ndi__form .l i.o{background:#8d857e}
@@ -118,6 +119,7 @@ x-t[id^="ttr"],.l-header__buttons{display:none!important}
 <h3>会場見学のご予約</h3>
 <form class="ndi__form" id="ndiF" novalidate>
 <div class="f" id="ndiRefBox"><label class="l" for="ndiRef">ご紹介者のお名前<i>必須</i></label><input type="text" id="ndiRef" name="refName" maxlength="40" placeholder="例：堺 花子"></div>
+<p class="hd">■ご見学希望日時</p>
 <div class="f"><span class="l">第1希望<i>必須</i></span><div class="r"><select name="d1" aria-label="第1希望の日にち"></select><select name="t1" aria-label="第1希望の時間"></select></div></div>
 <div class="f"><span class="l">第2希望<i class="o">任意</i></span><div class="r"><select name="d2" aria-label="第2希望の日にち"></select><select name="t2" aria-label="第2希望の時間"></select></div><p class="n">火曜・水曜と休館日は選べません。</p></div>
 <div class="f"><span class="l">お名前<i>必須</i></span><div class="r"><input type="text" name="sei" maxlength="20" placeholder="姓" aria-label="姓" autocomplete="family-name"><input type="text" name="mei" maxlength="20" placeholder="名" aria-label="名" autocomplete="given-name"></div></div>
