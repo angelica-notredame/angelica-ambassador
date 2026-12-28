@@ -26,6 +26,12 @@ x-t[id^="ttr"],.l-header__buttons{display:none!important}
 .ndi__cards img{height:180px;object-fit:cover}
 .ndi__cards b{display:block;font-size:16px;font-weight:600;margin:12px 0 4px}
 .ndi__cards p{font-size:13px;line-height:1.85;color:var(--sub);margin:0}
+.ndi__day{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center}
+.ndi__day img{height:300px;object-fit:cover}
+.ndi__day ul{list-style:none;margin:0;padding:0}
+.ndi__day li{padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.85;color:var(--sub)}
+.ndi__day li b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
+.ndi__day li b i{font-style:normal;font-size:12px;font-weight:400;color:#fff;background:#b04a6c;padding:2px 9px;margin-right:8px;vertical-align:2px}
 .ndi__steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .ndi__steps li{counter-increment:s;position:relative;padding:0 0 18px 52px;font-size:14px;line-height:1.85}
 .ndi__steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;text-align:center;line-height:34px;font-size:15px}
@@ -55,7 +61,8 @@ x-t[id^="ttr"],.l-header__buttons{display:none!important}
 .ndi__tel a{color:var(--ink);font-size:18px;text-decoration:none}
 .ndi__notes{font-size:12px;color:var(--sub);line-height:1.85;margin:22px 0 0;padding:0 0 0 1.2em;list-style:disc}
 @media screen and (max-width:767px){
-.ndi__offer{margin:24px 16px 0}.ndi__sec{padding:44px 16px 0}.ndi>.ndi__btn{width:calc(100% - 32px)}
+.ndi__day{grid-template-columns:1fr;gap:10px}.ndi__day img{height:220px}
+.ndi__offer{margin:24px 16px 0}.ndi__sec{padding:44px 16px 0}
 
 .ndi__hero img{height:330px}.ndi__hero h2{font-size:21px}
 .ndi__cards{grid-template-columns:1fr;gap:26px}.ndi__cards img{height:210px}
@@ -76,7 +83,18 @@ x-t[id^="ttr"],.l-header__buttons{display:none!important}
 <p class="b">20万円<small>OFF</small></p>
 <p class="c">初めてのご来館のときに、ご紹介カードの画面をスタッフにお見せください。<br>Instagram特典など、ほかの割引特典とは併用できません。</p>
 </div>
+<div class="ndi__sec">
+<h3>見学の日にできること</h3>
+<div class="ndi__day">
+<div class="ndi__pic"><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/img_cuisine_main.webp" alt="アンジェリカ ノートルダムの婚礼料理"></div>
+<ul>
+<li><b><i>無料</i>試食つき</b>ゲストにお出しする牛フィレ肉のお料理を、おふたりで味わっていただけます。</li>
+<li><b>相談会</b>日取りや人数、演出のことまで、まだ決まっていなくてもご相談いただけます。</li>
+<li><b>お見積り作成</b>ご希望をうかがって、おふたりのお見積りをお作りします。</li>
+</ul>
+</div>
 <a class="ndi__btn" href="#ndiForm">見学を予約する</a>
+</div>
 
 <div class="ndi__sec">
 <h3>見学でご覧いただける場所</h3>
