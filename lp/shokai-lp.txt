@@ -1,0 +1,177 @@
+<!-- wp:html -->
+<style>
+/* 紹介専用LP（アンバサダー紹介） */
+.ndi{--ink:#231815;--sub:#6b625c;--gold:#a98b52;--ivory:#faf7f2;--line:#e2dbd1;--err:#b3261e;font-family:"Noto Serif JP","Yu Mincho",YuMincho,serif;color:var(--ink);line-height:1.9;font-size:15px;letter-spacing:.02em;max-width:776px;margin:0 auto 48px}
+.ndi *{box-sizing:border-box}
+.ndi p{margin:0 0 1em;font-size:15px;line-height:1.95}
+.ndi img{display:block;width:100%;max-width:100%}
+.ndi__hero{background:var(--ink);color:#fff;text-align:center}
+.ndi__hero img{height:460px;object-fit:cover;object-position:50% 62%}
+.ndi__hero div{padding:30px 20px 34px}
+.ndi__from{display:inline-block;border-top:1px solid #d9c79f;border-bottom:1px solid #d9c79f;color:#e9d9b4;padding:8px 18px;margin:0 0 16px!important;font-size:14px!important}
+.ndi__from b{font-size:20px;font-weight:600;color:#fff;margin-right:4px}
+.ndi__hero h2{font-size:26px;line-height:1.6;margin:0;font-weight:600;color:#fff}
+.ndi__offer{border:2px solid var(--gold);background:#fffdf8;text-align:center;padding:28px 18px 24px;margin:28px 0 0}
+.ndi__offer p{margin:0}
+.ndi__offer .s{font-size:18px;font-weight:600;color:var(--gold);letter-spacing:.2em;margin-top:4px}
+.ndi__offer .b{font-size:48px;font-weight:600;color:var(--gold);line-height:1.3}
+.ndi__offer .b small{font-size:22px}
+.ndi__offer .c{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.8}
+.ndi__sec{padding:44px 0 0}
+.ndi h3{font-size:20px;line-height:1.6;font-weight:600;margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.ndi__cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ndi__cards img{height:180px;object-fit:cover}
+.ndi__cards b{display:block;font-size:16px;font-weight:600;margin:12px 0 4px}
+.ndi__cards p{font-size:13px;line-height:1.85;color:var(--sub);margin:0}
+.ndi__steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.ndi__steps li{counter-increment:s;position:relative;padding:0 0 18px 52px;font-size:14px;line-height:1.85}
+.ndi__steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;text-align:center;line-height:34px;font-size:15px}
+.ndi__steps b{display:block;font-size:16px;font-weight:600}
+.ndi__btn{display:block;width:100%;max-width:420px;margin:26px auto 0;padding:17px 20px;border:0;border-radius:999px;background:#b04a6c;color:#fff!important;font-family:inherit;font-size:17px;letter-spacing:.06em;text-align:center;text-decoration:none!important;cursor:pointer;line-height:1.5}
+.ndi__btn[disabled]{opacity:.5;cursor:default}
+.ndi__form{background:var(--ivory);padding:28px 24px 30px;margin:0}
+.ndi__form fieldset{border:0;margin:0;padding:0;min-width:0}
+.ndi__form .f{margin:0 0 20px}
+.ndi__form .l{display:block;font-size:14px;font-weight:600;margin:0 0 7px}
+.ndi__form .l i{font-style:normal;font-size:11px;font-weight:400;color:#fff;background:#b04a6c;padding:2px 7px;margin-left:8px}
+.ndi__form .l i.o{background:#8d857e}
+.ndi__form input[type=text],.ndi__form input[type=tel],.ndi__form input[type=email],.ndi__form select,.ndi__form textarea{display:block;width:100%;min-width:0;height:auto;margin:0;padding:12px;border:1px solid #cfc6ba;border-radius:4px;background:#fff;color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:16px;line-height:1.5;letter-spacing:0}
+.ndi__form select{-webkit-appearance:auto;appearance:auto;padding:12px 8px}
+.ndi__form textarea{min-height:88px}
+.ndi__form .r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ndi__form .n{font-size:12px;color:var(--sub);margin:6px 0 0;line-height:1.7}
+.ndi__form .ck{display:inline-flex;align-items:center;gap:8px;margin:0 22px 0 0;font-size:15px;cursor:pointer}
+.ndi__form .ck input{position:static;opacity:1;-webkit-appearance:auto;appearance:auto;width:20px;height:20px;margin:0;flex:none}
+.ndi__form .pv{background:#fff;border:1px solid var(--line);padding:14px;font-size:12px;line-height:1.85;color:var(--sub);margin:0 0 12px}
+.ndi__form .pv a{color:var(--ink);text-decoration:underline}
+.ndi__form .hp{position:absolute;left:-9999px}
+.ndi__err{display:none;color:var(--err);font-size:14px;margin:16px 0 0!important;text-align:center}
+.ndi__done{display:none;background:var(--ivory);text-align:center;padding:44px 20px}
+.ndi__done b{display:block;font-size:20px;font-weight:600;margin-bottom:12px}
+.ndi__tel{text-align:center;font-size:13px!important;color:var(--sub);margin:18px 0 0!important}
+.ndi__tel a{color:var(--ink);font-size:18px;text-decoration:none}
+.ndi__notes{font-size:12px;color:var(--sub);line-height:1.85;margin:22px 0 0;padding:0 0 0 1.2em;list-style:disc}
+@media screen and (max-width:767px){
+.ndi__hero img{height:330px}.ndi__hero h2{font-size:21px}
+.ndi__cards{grid-template-columns:1fr;gap:26px}.ndi__cards img{height:210px}
+.ndi__form{padding:24px 16px 26px}.ndi__offer .b{font-size:42px}
+}
+</style>
+<div class="ndi" id="ndi">
+<div class="ndi__hero">
+<img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/uploads/2026/12/gallery_1792_1020x687.jpg" alt="ステンドグラスの光が入る大聖堂の祭壇前に立つ花嫁">
+<div>
+<p class="ndi__from" id="ndiFrom">ご紹介の方だけの、ご予約ページです</p>
+<h2>ご紹介の特典つきで、<br>会場見学をご予約いただけます</h2>
+</div>
+</div>
+<div class="ndi__offer">
+<p>公式ホームページのベストレート特典から</p>
+<p class="s">さらに</p>
+<p class="b">20万円<small>OFF</small></p>
+<p class="c">初めてのご来館のときに、ご紹介カードの画面をスタッフにお見せください。<br>Instagram特典など、ほかの割引特典とは併用できません。</p>
+</div>
+<a class="ndi__btn" href="#ndiForm">見学を予約する</a>
+
+<div class="ndi__sec">
+<h3>見学でご覧いただける場所</h3>
+<div class="ndi__cards">
+<div><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/uploads/2026/12/gallery_1788_1020x687.jpg" alt="見上げるほど天井の高い大聖堂の内観"><b>大聖堂</b><p>天井までの高さは20m。高さ8mのステンドグラスから光が入ります。</p></div>
+<div><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/img_party_main.webp" alt="白を基調にした披露宴会場に立つ新郎新婦"><b>3つの貸切邸宅</b><p>雰囲気のちがう3つの邸宅を、ガーデンごと1組で貸切にできます。</p></div>
+<div><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/bg_mv_3.webp" alt="緑のガーデンでゲストと過ごす新郎新婦"><b>ガーデン</b><p>大聖堂を望む緑のガーデンで、ゲストと過ごす時間をつくれます。</p></div>
+</div>
+</div>
+
+<div class="ndi__sec">
+<h3>ご予約から見学まで</h3>
+<ol class="ndi__steps">
+<li><b>ご希望の日時を送る</b>下のフォームからお送りください。</li>
+<li><b>スタッフからご連絡</b>お電話かメールで、日時を確定します。</li>
+<li><b>ご来館</b>ご紹介カードの画面をお見せください。南海泉北線「深井」駅から徒歩5分、無料の駐車場が120台あります。</li>
+</ol>
+</div>
+
+<div class="ndi__sec" id="ndiForm">
+<h3>会場見学のご予約</h3>
+<form class="ndi__form" id="ndiF" novalidate>
+<div class="f" id="ndiRefBox"><label class="l" for="ndiRef">ご紹介者のお名前<i>必須</i></label><input type="text" id="ndiRef" name="refName" maxlength="40" placeholder="例：堺 花子"></div>
+<div class="f"><span class="l">第1希望<i>必須</i></span><div class="r"><select name="d1" aria-label="第1希望の日にち"></select><select name="t1" aria-label="第1希望の時間"></select></div></div>
+<div class="f"><span class="l">第2希望<i class="o">任意</i></span><div class="r"><select name="d2" aria-label="第2希望の日にち"></select><select name="t2" aria-label="第2希望の時間"></select></div><p class="n">火曜・水曜と休館日は選べません。</p></div>
+<div class="f"><span class="l">お名前<i>必須</i></span><div class="r"><input type="text" name="sei" maxlength="20" placeholder="姓" aria-label="姓" autocomplete="family-name"><input type="text" name="mei" maxlength="20" placeholder="名" aria-label="名" autocomplete="given-name"></div></div>
+<div class="f"><span class="l">ふりがな<i>必須</i></span><div class="r"><input type="text" name="seiK" maxlength="30" placeholder="せい" aria-label="せい"><input type="text" name="meiK" maxlength="30" placeholder="めい" aria-label="めい"></div></div>
+<div class="f"><span class="l">あなたは<i>必須</i></span><label class="ck"><input type="radio" name="side" value="新婦">新婦さま</label><label class="ck"><input type="radio" name="side" value="新郎">新郎さま</label></div>
+<div class="f"><span class="l">お相手のお名前<i class="o">任意</i></span><div class="r"><input type="text" name="pSei" maxlength="20" placeholder="姓" aria-label="お相手の姓"><input type="text" name="pMei" maxlength="20" placeholder="名" aria-label="お相手の名"></div></div>
+<div class="f"><label class="l" for="ndiTel">電話番号<i>必須</i></label><input type="tel" id="ndiTel" name="tel" maxlength="16" autocomplete="tel" placeholder="例：09012345678"></div>
+<div class="f"><label class="l" for="ndiMail">メールアドレス<i>必須</i></label><input type="email" id="ndiMail" name="email" maxlength="100" autocomplete="email"></div>
+<div class="f"><label class="l" for="ndiMemo">ご質問・ご要望<i class="o">任意</i></label><textarea id="ndiMemo" name="memo" maxlength="400"></textarea></div>
+<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="pv">お送りいただいた内容は、見学のご案内とご紹介特典の手続きに使います。手続きのため、お名前と連絡先を運営会社の担当部署に共有します。ご予約があったことは、ご紹介者さまに伝わる場合があります。くわしくは<a href="https://space.fivestar-wedding.com/nd-sakai/policy/" target="_blank" rel="noopener">プライバシーポリシー</a>をご覧ください。</div>
+<label class="ck"><input type="checkbox" name="agree" value="1">上の内容に同意する</label>
+<p class="ndi__err" id="ndiErr" role="alert"></p>
+<button class="ndi__btn" type="submit" id="ndiBtn">この内容で予約を申し込む</button>
+</form>
+<div class="ndi__done" id="ndiDone" tabindex="-1"><b>お申し込みを受け付けました</b><p>スタッフからお電話かメールでご連絡し、日時を確定します。<br>確認のメールもお送りしました。</p></div>
+<p class="ndi__tel">お急ぎの方・お電話でのご予約<br><a href="tel:0722778014">072-277-8014</a><br>「紹介です」とお伝えください</p>
+<ul class="ndi__notes">
+<li>お申し込みの時点では、日時はまだ確定していません。</li>
+<li>特典の内容は変わることがあります。くわしくはスタッフにおたずねください。</li>
+</ul>
+</div>
+</div>
+<script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbwXSZ_f426XHOdsgv9N051v6NGF6lVR9NIps1usI_I9KqNlfDU7iCU8AFBE5C5KauDn/exec';
+var $=function(i){return document.getElementById(i)},f=$('ndiF'),code='',who='';
+// 検索結果に出さない
+var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);
+// 紹介カードから受け取った紹介者（# の後ろ。アクセス解析に名前が残らないよう、読んだら消す）
+try{
+  var h=location.hash.match(/^#k=([\w-]+)/);
+  if(h){
+    var s=decodeURIComponent(escape(atob(h[1].replace(/-/g,'+').replace(/_/g,'/')))).split('|');
+    if(/^ND\d{5}$/.test(s[0])){ if(s[1]){ code=s[0];who=s[1].slice(0,40);sessionStorage.setItem('ndi',JSON.stringify([code,who])); } }
+    history.replaceState(null,'',location.pathname+location.search);
+  }else{ var o=JSON.parse(sessionStorage.getItem('ndi')||'[]');code=o[0]||'';who=o[1]||''; }
+}catch(e){}
+if(who){
+  var b=document.createElement('b'),p=$('ndiFrom');b.textContent=who;p.textContent='';p.appendChild(b);p.appendChild(document.createTextNode('様からのご紹介'));
+  $('ndiRef').value=who;$('ndiRef').readOnly=true;
+}
+// 選べる日：2日後から120日先まで。火・水と休館日は除く
+var CLOSED=['2026-12-28','2026-12-31','2027-01-01','2027-01-02'],OPEN=['2027-02-23'],W='日月火水木金土',T=['9:00','10:00','11:00','13:00','15:00','相談して決めたい'];
+function days(sel,first){
+  sel.add(new Option(first,''));var g=null,gm='';
+  var n=new Date(Date.now()+9*3600e3);
+  for(var i=2;120>=i;i++){
+    var d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+i)),k=d.toISOString().slice(0,10),w=d.getUTCDay();
+    if(CLOSED.indexOf(k)>=0)continue;
+    if((w===2||w===3)?OPEN.indexOf(k)===-1:false)continue;
+    var mm=d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月';
+    if(mm!==gm){g=document.createElement('optgroup');g.label=mm;sel.appendChild(g);gm=mm}
+    g.appendChild(new Option((d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日（'+W[w]+'）',k));
+  }
+}
+function times(sel){sel.add(new Option('時間',''));T.forEach(function(t){sel.add(new Option(t,t))})}
+days(f.d1,'日にち');days(f.d2,'日にち');times(f.t1);times(f.t2);
+function bad(msg,n){var e=$('ndiErr');e.textContent=msg;e.style.display='block';var x=f.elements[n];if(x){x=x.length?(x.tagName?x:x[0]):x;x.scrollIntoView({behavior:'smooth',block:'center'});x.focus({preventScroll:true})}}
+f.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var d={};new FormData(f).forEach(function(v,k){d[k]=String(v).trim()});
+  var need=[['refName','ご紹介者のお名前'],['d1','第1希望の日にち'],['t1','第1希望の時間'],['sei','お名前（姓）'],['mei','お名前（名）'],['seiK','ふりがな（せい）'],['meiK','ふりがな（めい）'],['side','新婦さま・新郎さま'],['tel','電話番号'],['email','メールアドレス']];
+  for(var i=0;need.length>i;i++)if(!d[need[i][0]])return bad(need[i][1]+'を入力してください。',need[i][0]);
+  d.tel=d.tel.normalize('NFKC').replace(/\D/g,'');
+  if(!/^0\d{9,10}$/.test(d.tel))return bad('電話番号をご確認ください。','tel');
+  d.email=d.email.normalize('NFKC');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))return bad('メールアドレスをご確認ください。','email');
+  if(!!d.d2!==!!d.t2)return bad('第2希望は、日にちと時間の両方を選んでください。',d.d2?'t2':'d2');
+  if(!d.agree)return bad('同意のチェックをお願いします。','agree');
+  d.code=code;
+  var btn=$('ndiBtn'),lb=btn.textContent;btn.disabled=true;btn.textContent='送信しています…';$('ndiErr').style.display='none';
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'tour',data:d})}).then(function(r){return r.json()}).then(function(r){
+    if(!r.ok)throw new Error();
+    f.style.display='none';var o=$('ndiDone');o.style.display='block';o.scrollIntoView({behavior:'smooth',block:'center'});o.focus({preventScroll:true});
+  }).catch(function(){btn.disabled=false;btn.textContent=lb;bad('送信できませんでした。時間をおいてもう一度お試しいただくか、お電話（072-277-8014）でご予約ください。')});
+});
+})();
+</script>
+<!-- /wp:html -->
