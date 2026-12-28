@@ -50,9 +50,9 @@
       <div class="show">初めてのご見学のときに、<br>この画面をスタッフにお見せください</div>
     </div>
     <a class="btn2 line" href="https://line.me/R/ti/p/@640fsuig">公式LINEを友だち追加</a>
-    <a class="btn2 main" href="https://space.fivestar-wedding.com/nd-sakai/">ご見学・ブライダルフェアを予約</a>
+    <a class="btn2 main" id="book" href="https://space.fivestar-wedding.com/nd-sakai/shokai-tour/">会場見学を予約する</a>
     <ul class="notes">
-      <li>ご予約のときは、備考欄に「〇〇様からの紹介」とお書きください。</li>
+      <li>ご予約は、上の「会場見学を予約する」からお願いします。ご紹介者のお名前が自動で入ります。</li>
       <li>特典は、初めてのご来館のときにこのカードをお見せいただいた場合に限ります。</li>
       <li>Instagram特典など、ほかの割引特典とは併用できません。</li>
       <li>特典の内容は変わることがあります。くわしくはスタッフにおたずねください。</li>
@@ -68,6 +68,8 @@
   var code = (q.get('c') || '').trim(), name = (q.get('n') || '').trim();
   if (!/^ND\d{5}$/.test(code) || !name) { document.getElementById('ok').style.display = 'none'; document.getElementById('bad').style.display = 'block'; return; }
   document.getElementById('from').textContent = name;
+  // 紹介専用ページ（公式HP）へ紹介者を引き継ぐ。# の後ろに入れるので、アクセス解析に名前が残らない
+  document.getElementById('book').href += '#k=' + btoa(unescape(encodeURIComponent(code + '|' + name))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   // 紹介の実績がある方なら、冠つきの称号（金・銀）に差し替える（サーバーで名前とコードを照合）
   fetchRank(name, code, function (o) {
     if (!o) return;
