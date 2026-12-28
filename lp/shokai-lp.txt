@@ -2,12 +2,15 @@
 <style>
 /* 紹介専用LP（アンバサダー紹介） */
 .ndi{--ink:#231815;--sub:#6b625c;--gold:#a98b52;--ivory:#faf7f2;--line:#e2dbd1;--err:#b3261e;font-family:"Noto Serif JP","Yu Mincho",YuMincho,serif;color:var(--ink);line-height:1.9;font-size:15px;letter-spacing:.02em;max-width:776px;margin:0 auto 48px}
+/* このページだけ、別の予約に進むボタンと案内バーを出さない（紹介の予約と分からなくなるため） */
+x-t[id^="ttr"],.l-header__buttons{display:none!important}
 .ndi *{box-sizing:border-box}
 .ndi p{margin:0 0 1em;font-size:15px;line-height:1.95}
 .ndi img{display:block;width:100%;max-width:100%}
+.ndi__pic{overflow:hidden;padding:0!important}.ndi__pic img{transform:scale(1.03)}
 .ndi__hero{background:var(--ink);color:#fff;text-align:center}
 .ndi__hero img{height:460px;object-fit:cover;object-position:50% 62%}
-.ndi__hero div{padding:30px 20px 34px}
+.ndi__hero>div:last-child{padding:30px 20px 34px}
 .ndi__from{display:inline-block;border-top:1px solid #d9c79f;border-bottom:1px solid #d9c79f;color:#e9d9b4;padding:8px 18px;margin:0 0 16px!important;font-size:14px!important}
 .ndi__from b{font-size:20px;font-weight:600;color:#fff;margin-right:4px}
 .ndi__hero h2{font-size:26px;line-height:1.6;margin:0;font-weight:600;color:#fff}
@@ -52,6 +55,8 @@
 .ndi__tel a{color:var(--ink);font-size:18px;text-decoration:none}
 .ndi__notes{font-size:12px;color:var(--sub);line-height:1.85;margin:22px 0 0;padding:0 0 0 1.2em;list-style:disc}
 @media screen and (max-width:767px){
+.ndi__offer{margin:24px 16px 0}.ndi__sec{padding:44px 16px 0}.ndi>.ndi__btn{width:calc(100% - 32px)}
+
 .ndi__hero img{height:330px}.ndi__hero h2{font-size:21px}
 .ndi__cards{grid-template-columns:1fr;gap:26px}.ndi__cards img{height:210px}
 .ndi__form{padding:24px 16px 26px}.ndi__offer .b{font-size:42px}
@@ -59,7 +64,7 @@
 </style>
 <div class="ndi" id="ndi">
 <div class="ndi__hero">
-<img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/uploads/2026/12/gallery_1792_1020x687.jpg" alt="ステンドグラスの光が入る大聖堂の祭壇前に立つ花嫁">
+<div class="ndi__pic"><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/uploads/2026/12/gallery_1792_1020x687.jpg" alt="ステンドグラスの光が入る大聖堂の祭壇前に立つ花嫁"></div>
 <div>
 <p class="ndi__from" id="ndiFrom">ご紹介の方だけの、ご予約ページです</p>
 <h2>ご紹介の特典つきで、<br>会場見学をご予約いただけます</h2>
@@ -76,9 +81,9 @@
 <div class="ndi__sec">
 <h3>見学でご覧いただける場所</h3>
 <div class="ndi__cards">
-<div><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/uploads/2026/12/gallery_1788_1020x687.jpg" alt="見上げるほど天井の高い大聖堂の内観"><b>大聖堂</b><p>天井までの高さは20m。高さ8mのステンドグラスから光が入ります。</p></div>
-<div><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/img_party_main.webp" alt="白を基調にした披露宴会場に立つ新郎新婦"><b>3つの貸切邸宅</b><p>雰囲気のちがう3つの邸宅を、ガーデンごと1組で貸切にできます。</p></div>
-<div><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/bg_mv_3.webp" alt="緑のガーデンでゲストと過ごす新郎新婦"><b>ガーデン</b><p>大聖堂を望む緑のガーデンで、ゲストと過ごす時間をつくれます。</p></div>
+<div><div class="ndi__pic"><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/uploads/2026/12/gallery_1788_1020x687.jpg" alt="見上げるほど天井の高い大聖堂の内観"></div><b>大聖堂</b><p>天井までの高さは20m。高さ8mのステンドグラスから光が入ります。</p></div>
+<div><div class="ndi__pic"><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/img_party_main.webp" alt="白を基調にした披露宴会場に立つ新郎新婦"></div><b>3つの貸切邸宅</b><p>雰囲気のちがう3つの邸宅を、ガーデンごと1組で貸切にできます。</p></div>
+<div><div class="ndi__pic"><img src="https://space.fivestar-wedding.com/nd-sakai/cms/wp-content/themes/japan-ceremony-a/public/assets/images/top/bg_mv_3.webp" alt="緑のガーデンでゲストと過ごす新郎新婦"></div><b>ガーデン</b><p>大聖堂を望む緑のガーデンで、ゲストと過ごす時間をつくれます。</p></div>
 </div>
 </div>
 
