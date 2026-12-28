@@ -12,8 +12,8 @@
   <div class="brand">AI WING CLUB</div>
 
 
-  <h1>ご紹介の入力</h1>
-  <p class="lead">結婚式をご紹介いただき、ありがとうございます。<br>ご紹介のおふたりと、紹介料のお振込先を入力してください。</p>
+  <h1>ご紹介の報告・振込先の入力</h1>
+  <p class="lead">結婚式をご紹介いただき、ありがとうございます。<br>ご紹介のおふたりを入力してください。<br>お振込先は、おふたりのご成約後にお願いします。</p>
   <form id="f" novalidate>
     <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
     <fieldset>
@@ -52,13 +52,14 @@
     <fieldset>
       <legend>挙式のご予定</legend>
       <label>挙式予定</label><input type="text" name="plan" placeholder="例）2027年10月頃／未定">
-      <label class="req">いまの状況</label><textarea name="note" placeholder="例）式場を探し始めたところ。大聖堂に興味あり"></textarea>
+      <label class="req">いまの状況</label><textarea name="note" placeholder="例）成約しました／式場を探し始めたところ"></textarea>
     </fieldset>
     <fieldset>
       <legend>紹介料のお振込先</legend>
       <div class="choices">
         <label><input type="radio" name="bankMode" value="new" checked> 口座を入力する</label>
         <label><input type="radio" name="bankMode" value="same"> 前回のご紹介と同じ口座</label>
+        <label><input type="radio" name="bankMode" value="later"> まだ成約前なので、あとで入力する</label>
       </div>
       <div id="bankFields">
         <div class="row">
@@ -92,6 +93,6 @@
 
 <script>window.MODE="ref";</script>
 <script src="config.js?v=20261227"></script>
-<script src="app.js?v=20261227g"></script>
+<script src="app.js?v=20261228"></script>
 </body>
 </html>

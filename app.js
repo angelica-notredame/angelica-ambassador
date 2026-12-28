@@ -12,7 +12,7 @@
 
   if (MODE === 'ref') {
     form.addEventListener('change', function (e) {
-      if (e.target.name === 'bankMode') document.getElementById('bankFields').hidden = (e.target.value === 'same');
+      if (e.target.name === 'bankMode') document.getElementById('bankFields').hidden = (e.target.value !== 'new');
     });
   }
 
@@ -50,7 +50,7 @@
     if (data.kana) data.kana = toKata(nfkc(data.kana).trim().replace(/[\s\u3000]+/g, '\u3000'));
     if (data.acctKana) data.acctKana = toKata(String(data.acctKana).normalize('NFKC').replace(/\s+/g, ' ').trim());
     var need = REQUIRED.slice();
-    if (MODE === 'ref' && data.bankMode !== 'same') need = need.concat(BANK);
+    if (MODE === 'ref' && data.bankMode === 'new') need = need.concat(BANK);
     var missing = need.filter(function (k) { return !data[k]; });
     if (missing.length && !form.querySelector('[name="' + missing[0] + '"]')) missing[0] = missing[0] + '__1';
     if (missing.length) {
