@@ -504,6 +504,7 @@ function openPosts(state, shopId) {
   });
 }
 function loadShops(cb) { call('adminPartners', [KEY], function (d) { SHOPS = d; if (cb) cb(); else render(); }); }
+function statText(o) { return [['view', '表示'], ['tel', '電話'], ['rsvUrl', '予約ページ'], ['line', 'LINE'], ['insta', 'Instagram'], ['hp', 'HP'], ['map', '地図']].filter(function (x) { return o[x[0]]; }).map(function (x) { return x[1] + o[x[0]]; }).join('・'); }
 function renderShops() {
   $('addShop').style.display = 'block';
   if (!SHOPS) { $('list').innerHTML = '<div class="empty">読み込み中…</div>'; loadShops(); return; }
@@ -512,7 +513,7 @@ function renderShops() {
   var html = rows.filter(function (s) { return !q || (s.name + s.cat + s.area).indexOf(q) >= 0; }).map(function (s) {
     return '<div class="card shopc" data-sid="' + esc(s.id) + '">' + (s.img ? '<img src="' + esc(s.img) + '">' : '<div class="noimg"></div>') +
       '<div><div class="t">' + esc(s.name) + (s.show ? '<span class="pill 振込済">掲載中</span>' : '<span class="pill">非掲載</span>') + '</div>' +
-      '<div class="s">' + esc(s.cat) + '　予約タップ ' + s.taps + '回' + (s.perk ? '　特典あり' : '') + '</div></div></div>';
+      '<div class="s">' + esc(s.cat) + '　予約タップ ' + s.taps + '回' + (s.now && statText(s.now) ? '（今月 ' + esc(statText(s.now)) + '）' : '') + (s.perk ? '　特典あり' : '') + '</div></div></div>';
   }).join('');
   $('list').innerHTML = html || '<div class="empty">まだ登録がありません</div>';
   Array.prototype.forEach.call($('list').querySelectorAll('[data-sid]'), function (c) {
@@ -750,9 +751,10 @@ function shopForm(s, msg) {
       return '<label class="chk"><input type="checkbox" class="fWay" value="' + w + '"' + (on ? ' checked' : '') + '> ' + w + '</label>';
     }).join('') + '<div class="note">入力のある方法だけが出ます。</div></div>' +
     fld('メールアドレス（任意・お客様には出ません）', 'fMail', s.email, ' inputmode="email"') +
+    '<label class="chk"><input type="checkbox" id="fRep"' + (s.noReport ? '' : ' checked') + '> 毎月1日に、計測結果をこのアドレスへ送る</label><div class="note">前の月に、ボタンが1回も押されなかったときは送りません。</div>' +
     fld('並び順（小さい数字ほど上）', 'fOrder', s.order, ' inputmode="numeric"') +
     '<label class="f"><span>メモ（非公開）</span><textarea id="fMemo" rows="2">' + esc(s.memo || '') + '</textarea></label></div>' +
-    (s.id ? '<div class="note">予約タップ ' + (s.taps || 0) + '回　登録 ' + esc(s.date || '') + ' ' + esc(s.by || '') + '</div>' : '') +
+    (s.id ? '<div class="note">予約タップ ' + (s.taps || 0) + '回　登録 ' + esc(s.date || '') + ' ' + esc(s.by || '') + '<br>今月：' + esc(statText(s.now || {}) || 'まだありません') + '<br>先月：' + esc(statText(s.prev || {}) || 'なし') + '<br>押された回数です。通話や予約の数ではありません。</div><div class="btns" style="padding-bottom:0"><button class="btn o" id="bRepTest">計測レポートの見本を式場に送る</button></div>' : '') +
     (s.id && POSTS ? '<div class="btns" style="padding-bottom:0"><button class="btn o" id="bShopPosts">このお店の投稿（' + POSTS.filter(function (x) { return x.shopId === s.id; }).length + '件）</button></div>' : '') +
     '<div class="btns"><button class="btn p" id="bShopSave">保存する</button></div>');
   function prev() { var u = $('fImg').value; $('fPrev').src = u; $('fPrev').style.display = u ? 'block' : 'none'; $('fPh').style.display = u ? 'none' : 'flex'; }
@@ -760,10 +762,11 @@ function shopForm(s, msg) {
   function collect() {
     return { id: s.id || '', placeId: s.placeId || '', map: s.map || '', show: $('fShow').checked, cat: $('sCat').value, name: $('fName').value, url: $('fUrl').value.trim(),
       img: $('fImg').value, video: $('fVideo').value.trim(), text: $('fText').value, perk: $('fPerk').value, area: $('fArea').value, tel: $('fTel').value,
-      email: $('fMail').value.trim(), order: $('fOrder').value.trim(), memo: $('fMemo').value,
+      email: $('fMail').value.trim(), noReport: $('fRep').checked ? '' : '停止', order: $('fOrder').value.trim(), memo: $('fMemo').value,
       rsvUrl: $('fRsvUrl').value.trim(), line: $('fLine').value.trim(), insta: $('fInsta').value.trim(),
       ways: Array.prototype.filter.call(document.querySelectorAll('.fWay'), function (c) { return c.checked; }).map(function (c) { return c.value; }).join(',') };
   }
+  if ($('bRepTest')) $('bRepTest').onclick = function () { busy(true); call('adminReportTest', [KEY, s.id], function () { busy(false); toast('式場のアドレスに見本を送りました'); }); };
   $('bGoo').onclick = function () {
     var n = $('fName').value.trim(); if (!n) { toast('店舗名を入れてください'); return; }
     webSearch(n, true, function () { saveDraft({ form: collect() }); });

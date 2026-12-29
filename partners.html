@@ -159,8 +159,8 @@
     if (s.area) h += '<div class="area">📍 ' + esc(s.area) + '</div>';
     var acts = '';
     if (ways.length) acts += '<a href="#" class="rsv" id="bRsv">予約する</a>';
-    if (safeUrl(s.map)) acts += '<a href="' + esc(s.map) + '" target="_blank" rel="noopener">地図</a>';
-    if (safeUrl(s.url)) acts += '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">お店のHP</a>';
+    if (safeUrl(s.map)) acts += '<a href="' + esc(s.map) + '" data-k="map" target="_blank" rel="noopener">地図</a>';
+    if (safeUrl(s.url)) acts += '<a href="' + esc(tagged(s.url, 'hp')) + '" data-k="hp" target="_blank" rel="noopener">お店のHP</a>';
     if (acts) h += '<div class="acts">' + acts + '</div>';
     if (/^[\w-]{11}$/.test(s.video || '')) h += '<div class="h3">お店の紹介動画</div><div class="vid" id="yt" data-v="' + esc(s.video) + '"><img src="https://i.ytimg.com/vi/' + esc(s.video) + '/hqdefault.jpg" alt=""><span class="pl"></span></div>';
     h += '<div class="h3">アンバサダーの投稿<small>' + (posts.length ? posts.length + '件' : '') + '</small></div>';
@@ -170,6 +170,8 @@
     h += '<button class="postb" id="bPost">📷 写真・動画を投稿する<br><b>アンジェリカ ノートルダムのアンバサダーの方</b></button></div>';
     $('shopView').innerHTML = h;
     $('bBack').onclick = function (e) { e.preventDefault(); if (history.state && history.state.shop) history.back(); else { history.replaceState({}, '', './partners'); route(); } };
+    Array.prototype.forEach.call($('shopView').querySelectorAll('[data-k]'), function (a) { a.addEventListener('click', function () { tap(s, a.dataset.k); }); });
+    tap(s, 'view');
     if ($('bRsv')) $('bRsv').onclick = function (e) { e.preventDefault(); openRsv(s, ways); };
     if ($('yt')) $('yt').onclick = function () { var v = $('yt'); if (v.querySelector('iframe')) return; v.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.dataset.v + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; };
     Array.prototype.forEach.call($('shopView').querySelectorAll('.grid div'), function (d) { d.onclick = function () { openLb(posts[Number(d.dataset.i)]); }; });
@@ -185,15 +187,32 @@
   window.onpopstate = route;
 
   // ----- 予約する -----
-  function tap(s) { try { navigator.sendBeacon(window.API_URL, new Blob([JSON.stringify({ action: 'tap', data: { id: s.id } })], { type: 'text/plain;charset=utf-8' })); } catch (e) {} }
+  // どのボタンが押されたかを数える。同じスマホで続けて押した分（10分以内、ページ表示は1日1回）と、管理アプリにログイン中のスタッフは数えない
+  function tap(s, kind) {
+    if (store('amb_tok')) return;
+    var k = 'amb_t_' + kind + '_' + s.id, now = Date.now();
+    if (now - (Number(store(k)) || 0) < (kind === 'view' ? 24 * 3600e3 : 600e3)) return;
+    store(k, String(now));
+    try { navigator.sendBeacon(window.API_URL, new Blob([JSON.stringify({ action: 'tap', data: { id: s.id, kind: kind } })], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+  }
+  // お店のアクセス解析で「アンジェリカから来た」と分かる印を付ける。SNSや予約サイトは、お店が解析を見られないので付けない
+  function tagged(u, content) {
+    try {
+      var x = new URL(u);
+      if (/(^|\.)(instagram\.com|line\.me|lin\.ee|facebook\.com|x\.com|twitter\.com|tiktok\.com|youtube\.com|youtu\.be|hotpepper\.jp|tabelog\.com|google\.com|goo\.gl)$/i.test(x.hostname) || /[?&]utm_/i.test(x.search)) return u;
+      var t = 'utm_source=angelica-notredame&utm_medium=referral&utm_campaign=partner-page&utm_content=' + content;
+      x.search = x.search ? x.search + '&' + t : '?' + t;
+      return x.href;
+    } catch (e) { return u; }
+  }
   function openRsv(s, ways) {
     $('rName').textContent = s.name;
     $('rWays').innerHTML = ways.map(function (w) {
-      if (w[1] === 'tel') return '<a class="go" href="tel:' + esc(s.tel.replace(/[^0-9+]/g, '')) + '">📞 電話で予約（' + esc(s.tel) + '）</a>';
+      if (w[1] === 'tel') return '<a class="go" data-k="tel" href="tel:' + esc(s.tel.replace(/[^0-9+]/g, '')) + '">📞 電話で予約（' + esc(s.tel) + '）</a>';
       var label = { rsvUrl: '🗓 予約ページで予約', line: '💬 LINEで予約', insta: '📷 Instagramで予約' }[w[1]];
-      return '<a class="go" href="' + esc(s[w[1]]) + '" target="_blank" rel="noopener">' + label + '</a>';
+      return '<a class="go" data-k="' + w[1] + '" href="' + esc(w[1] === 'rsvUrl' ? tagged(s.rsvUrl, 'reserve') : s[w[1]]) + '" target="_blank" rel="noopener">' + label + '</a>';
     }).join('');
-    Array.prototype.forEach.call($('rWays').children, function (a) { a.addEventListener('click', function () { tap(s); }); });
+    Array.prototype.forEach.call($('rWays').children, function (a) { a.addEventListener('click', function () { tap(s, a.dataset.k); }); });
     $('mRsv').classList.add('on');
   }
   Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
