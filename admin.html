@@ -127,10 +127,12 @@
 <body>
 <div class="login" id="login">
   <h2>アンバサダー管理</h2>
-  <p>社員番号（6桁）でログインしてください。<br><small>間違いが続くと、この端末では入れなくなります。</small></p>
-  <input id="lNo" type="password" inputmode="numeric" autocomplete="current-password" placeholder="社員番号">
+  <p id="lMsg"></p>
+  <input id="lName" type="text" autocomplete="name" placeholder="例）山田 花子" style="display:none">
+  <input id="lNo" type="password" inputmode="numeric" autocomplete="current-password" placeholder="社員番号" style="display:none">
   <div class="err" id="lErr"></div>
-  <button class="btn" id="lBtn">ログイン</button>
+  <button class="btn" id="lBtn">次へ</button>
+  <a href="#" id="lOther" style="display:none;color:#C9D3E6;font-size:13px;margin-top:18px;text-align:center">別の名前で入る</a>
 </div>
 <header>
   <h1>アンバサダー管理</h1><div class="who" id="who"></div>
@@ -228,8 +230,24 @@ function showWho(name) {
   $('who').innerHTML = esc(name) + 'さん<button id="bOut">ログアウト</button>';
   $('bOut').onclick = function () { if (!confirm('ログアウトしますか？')) return; google.script.run.adminLogout(KEY); showLogin(); };
 }
-function showLogin() { KEY = ''; BOSS = false; LOCKS = []; store('amb_tok', ''); $('lNo').value = ''; $('login').style.display = 'flex'; }
+function showLogin() { KEY = ''; BOSS = false; LOCKS = []; store('amb_tok', ''); $('lNo').value = ''; $('login').style.display = 'flex'; loginStep(); }
+// 初めての端末では、先に名前を確かめる（名前はこの端末に覚えておく）
+function loginStep() {
+  var n = store('amb_name');
+  $('lName').style.display = n ? 'none' : ''; $('lNo').style.display = n ? '' : 'none'; $('lOther').style.display = n ? 'block' : 'none';
+  $('lMsg').innerHTML = (n ? esc(n) + 'さん<br>社員番号（6桁）を入れてください。' : 'お名前（フルネーム）を入れてください。<br>初めて使うときだけの確認です。') + '<br><small>間違いが続くと、この端末では入れなくなります。</small>';
+  $('lBtn').textContent = n ? 'ログイン' : '次へ';
+}
+function doName() {
+  var n = $('lName').value.trim();
+  if (!n) { $('lErr').textContent = 'お名前を入れてください'; return; }
+  $('lBtn').disabled = true; $('lErr').textContent = ''; spin(1);
+  google.script.run.withSuccessHandler(function () { spin(-1); $('lBtn').disabled = false; store('amb_name', n); loginStep(); $('lNo').focus(); })
+    .withFailureHandler(function (e) { spin(-1); $('lBtn').disabled = false; $('lErr').textContent = String(e && e.message || e); }).adminName(n, devId(), devKind());
+}
 function doLogin() {
+  if ($('lBtn').disabled) return;
+  if (!store('amb_name')) { doName(); return; }
   var no = $('lNo').value.trim();
   if (!no) { $('lErr').textContent = '社員番号を入れてください'; return; }
   $('lBtn').disabled = true; $('lErr').textContent = ''; spin(1);
@@ -237,7 +255,11 @@ function doLogin() {
     spin(-1); $('lBtn').disabled = false; KEY = r.token; store('amb_tok', r.token);
     showWho(r.name); $('login').style.display = 'none';
     BOSS = !!r.boss; load(); loadLocks();
-  }).withFailureHandler(function (e) { spin(-1); $('lBtn').disabled = false; $('lErr').textContent = String(e && e.message || e); }).adminLogin(no, devId(), devKind());
+  }).withFailureHandler(function (e) { spin(-1); $('lBtn').disabled = false;
+    var m = String(e && e.message || e);
+    if (m.indexOf('NAME:') >= 0) { store('amb_name', ''); loginStep(); m = m.slice(m.indexOf('NAME:') + 5); }
+    $('lNo').value = ''; $('lErr').textContent = m;
+  }).adminLogin(no, devId(), devKind(), store('amb_name'));
 }
 // この端末の番号（間違いが続いたときに、この端末だけを止めるため）
 function devId() {
@@ -263,7 +285,9 @@ function lockHtml() {
   }).join('');
 }
 $('lBtn').onclick = doLogin;
-$('lNo').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
+$('lOther').onclick = function (e) { e.preventDefault(); store('amb_name', ''); $('lName').value = ''; $('lNo').value = ''; $('lErr').textContent = ''; loginStep(); };
+$('lName').onkeydown = $('lNo').onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) doLogin(); };
+loginStep();
 // 公認アンバサダー：紐付いた紹介が1組でも成約していれば公認（金）、紹介だけなら銀の冠（サーバーの rankLevels_ と同じ条件）
 function rankPill(id) {
   var rs = DATA.ref.filter(function (o) { return o['紐付け登録ID'] === id && o['ステータス'] !== 'キャンセル'; });
