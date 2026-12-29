@@ -127,7 +127,7 @@
 <body>
 <div class="login" id="login">
   <h2>アンバサダー管理</h2>
-  <p>社員番号（6桁）でログインしてください。</p>
+  <p>社員番号（6桁）でログインしてください。<br><small>間違いが続くと、この端末では入れなくなります。</small></p>
   <input id="lNo" type="password" inputmode="numeric" autocomplete="current-password" placeholder="社員番号">
   <div class="err" id="lErr"></div>
   <button class="btn" id="lBtn">ログイン</button>
@@ -228,7 +228,7 @@ function showWho(name) {
   $('who').innerHTML = esc(name) + 'さん<button id="bOut">ログアウト</button>';
   $('bOut').onclick = function () { if (!confirm('ログアウトしますか？')) return; google.script.run.adminLogout(KEY); showLogin(); };
 }
-function showLogin() { KEY = ''; store('amb_tok', ''); $('lNo').value = ''; $('login').style.display = 'flex'; }
+function showLogin() { KEY = ''; BOSS = false; LOCKS = []; store('amb_tok', ''); $('lNo').value = ''; $('login').style.display = 'flex'; }
 function doLogin() {
   var no = $('lNo').value.trim();
   if (!no) { $('lErr').textContent = '社員番号を入れてください'; return; }
@@ -236,8 +236,31 @@ function doLogin() {
   google.script.run.withSuccessHandler(function (r) {
     spin(-1); $('lBtn').disabled = false; KEY = r.token; store('amb_tok', r.token);
     showWho(r.name); $('login').style.display = 'none';
-    load();
-  }).withFailureHandler(function (e) { spin(-1); $('lBtn').disabled = false; $('lErr').textContent = String(e && e.message || e); }).adminLogin(no);
+    BOSS = !!r.boss; load(); loadLocks();
+  }).withFailureHandler(function (e) { spin(-1); $('lBtn').disabled = false; $('lErr').textContent = String(e && e.message || e); }).adminLogin(no, devId(), devKind());
+}
+// この端末の番号（間違いが続いたときに、この端末だけを止めるため）
+function devId() {
+  var d = store('amb_dev');
+  if (!/^d[0-9a-f]{32}$/.test(d || '')) {
+    var b = new Uint8Array(16); crypto.getRandomValues(b);
+    d = 'd' + Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    store('amb_dev', d);
+  }
+  return d;
+}
+function devKind() {
+  var u = navigator.userAgent;
+  var os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'その他';
+  return os + ' ' + (/Line\//.test(u) ? 'LINE' : /Edg/.test(u) ? 'Edge' : /CriOS|Chrome/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'ブラウザ');
+}
+// 停止中の端末（長野さんの画面にだけ出る）
+var BOSS = false, LOCKS = [];
+function loadLocks() { if (BOSS) call('adminLocks', [KEY], function (d) { LOCKS = d || []; if (DATA && TAB === 'home') renderHome(); }, function () {}, true); }
+function lockHtml() {
+  return !BOSS || !LOCKS.length ? '' : LOCKS.map(function (l) {
+    return '<div class="todo"><span>🔒 停止中の端末 ' + esc(l.dev) + '<small style="display:block;color:#777">' + esc(l.at + '　' + l.ua + '　' + l.why) + '</small></span><button class="btn o" data-unlock="' + l.r + '" style="width:auto;flex:none;white-space:nowrap;padding:8px 16px;margin:0 0 0 10px">解除</button></div>';
+  }).join('');
 }
 $('lBtn').onclick = doLogin;
 $('lNo').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
@@ -308,7 +331,12 @@ function renderHome() {
   $('todos').innerHTML = items.map(function (x) {
     return '<div class="todo' + (x[1] ? '' : ' ok') + '" data-go="' + x[2] + '"><span>' + esc(x[0]) + '</span>' + (x[1] ? '<b>' + x[1] + '件 ›</b>' : '<span>なし</span>') + '</div>';
   }).join('');
-  Array.prototype.forEach.call($('todos').children, function (el) { el.onclick = function () {
+  $('todos').insertAdjacentHTML('afterbegin', lockHtml());
+  Array.prototype.forEach.call($('todos').querySelectorAll('[data-unlock]'), function (b) { b.onclick = function () {
+    if (!confirm('この端末のログインを、もう一度できるようにしますか？')) return;
+    busy(true); call('adminUnlock', [KEY, b.dataset.unlock], function () { busy(false); toast('解除しました'); loadLocks(); });
+  }; });
+  Array.prototype.forEach.call($('todos').querySelectorAll('[data-go]'), function (el) { el.onclick = function () {
     if (el.dataset.go === 'posts') { openPosts('承認待ち'); return; }
     FAXONLY = el.textContent.indexOf('FAX') >= 0; goTab(el.dataset.go); }; });
 }
@@ -815,7 +843,7 @@ homeMode(true); // 最初はホームだけを出す（検索欄・一覧は隠�
 KEY = store('amb_tok');
 if (KEY) {
   $('login').style.display = 'none'; load(); restoreDraft();
-  google.script.run.withSuccessHandler(function (r) { showWho(r.name); }).withFailureHandler(function () {}).adminWho(KEY);
+  google.script.run.withSuccessHandler(function (r) { showWho(r.name); BOSS = !!r.boss; loadLocks(); }).withFailureHandler(function () {}).adminWho(KEY);
 }
 </script>
 </body>
